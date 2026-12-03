@@ -125,10 +125,16 @@ The menu is short and grouped. Rows with an arrow **›** open a submenu; the ba
 
 **Devices** – move playback to another Spotify Connect device.
 
-**Settings ›**
+**Settings ›** – the most used options from the web panel, changed with a tap and saved at once:
 
 - **Volume dial: on / locked:** turns the turn-the-remote volume control on or off, so the volume does not change when you carry or put the remote down.
-- **Settings QR code:** opens the web panel on your phone.
+- **Screen rotation:** 0° → 90° → 180° → 270° → automatic.
+- **Brightness:** 25 / 50 / 75 / 100%.
+- **Cover-coloured background**, **Lift to wake**, **Wi-Fi off when screen off** (battery saving).
+- **Clock instead of black** and **Clock while playing.**
+- **Night mode** (uses the hours set in the web panel).
+- **Tap = play/pause** and **Shake = next** (motion gestures).
+- **Settings QR code:** opens the web panel on your phone for everything else.
 
 **About** – version, IP address, Wi-Fi, memory, screen frame time, author.
 

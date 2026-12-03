@@ -7,7 +7,7 @@ No phone and no computer needed: it joins your Wi-Fi, logs in to Spotify and con
 
 **🌐 Website: [kill.ninja/SpotiPilot](https://kill.ninja/SpotiPilot/)** · [Download ZIP](https://github.com/maciej-ro/SpotiPilot/archive/refs/heads/main.zip) · [Firmware .bin](release/SpotifyPilot.bin)
 
-> Firmware **7.1.1** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
+> Firmware **7.2** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
 
 ---
 
@@ -30,7 +30,7 @@ No phone and no computer needed: it joins your Wi-Fi, logs in to Spotify and con
 - **Clock with weather (Open-Meteo):** shown instead of a black screen, and optionally during playback.
 - **Display options:** night mode, sleep timer, automatic screen rotation.
 - **Power saving:** dimming, screen-off, Wi-Fi sleep and deep sleep on battery.
-- **Built-in web panel:** every setting, OTA update, event log and crash report.
+- **Built-in web panel:** every setting, OTA update, event log and crash report. The most used settings can also be changed on the remote (Menu → Settings).
 - **Two languages:** English (default) and Polish, chosen right on the Wi-Fi setup page.
 - **Message bubble:** short messages (next, previous, added to playlist, errors) pop up in a slim bubble on the status line.
 - **5 MB cover cache** in flash (105 covers). Writes are deferred until the remote is idle, so the UI never stutters.

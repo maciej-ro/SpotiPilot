@@ -40,7 +40,7 @@
 #include "spotify_client.h"
 #include "i18n.h"
 
-#define FW_VERSION   "7.1.1"
+#define FW_VERSION   "7.2"
 #define AP_NAME      "Spotify-Pilot"
 #define HOSTNAME     "pilot"
 #define BOOT_BTN_PIN BSP_BOOT_BUTTON
@@ -136,6 +136,50 @@ static volatile bool ucfg_dirty = false;
 static bool twist_get() { return ucfg.twist; }
 static void twist_toggle() {
   ucfg.twist = !ucfg.twist;
+  ucfg_dirty = true;
+}
+// menu pilota → Ustawienia: te same przełączniki co w panelu WWW (zapis i zastosowanie w pętli głównej)
+static volatile bool artbg_dirty = false;
+static const int BRIGHT_STEPS[] = {25, 50, 75, 100};
+static int set_count() { return 11; }
+static String set_label(int k) {
+  auto oo = [](bool on) { return String(on ? T("wł.", "on") : T("wył.", "off")); };
+  static const char *const ROT_PL[] = {"0°", "90°", "180°", "270°", "automatyczny"};
+  static const char *const ROT_EN[] = {"0°", "90°", "180°", "270°", "automatic"};
+  switch (k) {
+    case 0: return String(T("Pokrętło głośności: ", "Volume dial: ")) + (ucfg.twist ? T("włączone", "on") : T("zablokowane", "locked"));
+    case 1: return String(T("Obrót ekranu: ", "Screen rotation: ")) + (g_lang ? ROT_EN : ROT_PL)[ucfg.rot < 0 || ucfg.rot > 4 ? 0 : ucfg.rot];
+    case 2: return String(T("Jasność: ", "Brightness: ")) + ucfg.bright + "%";
+    case 3: return String(T("Tło w kolorze okładki: ", "Cover-coloured background: ")) + oo(ucfg.artbg);
+    case 4: return String(T("Podniesienie budzi: ", "Lift to wake: ")) + oo(ucfg.lift);
+    case 5: return String(T("Wi-Fi off przy zgaszonym: ", "Wi-Fi off when screen off: ")) + oo(ucfg.wifi_save);
+    case 6: return String(T("Zegar zamiast czerni: ", "Clock instead of black: ")) + oo(ucfg.clock);
+    case 7: return String(T("Zegar także przy muzyce: ", "Clock while playing: ")) + oo(ucfg.clock_play);
+    case 8: return String(T("Tryb nocny: ", "Night mode: ")) + oo(ucfg.night);
+    case 9: return String(T("Stuknięcie = play/pauza: ", "Tap = play/pause: ")) + oo(ucfg.tap);
+    case 10: return String(T("Potrząśnięcie = następny: ", "Shake = next: ")) + oo(ucfg.shake);
+  }
+  return "";
+}
+static void set_act(int k) {   // wywoływane z wątku ekranu – tylko zmiana wartości, reszta w loop()
+  switch (k) {
+    case 0: ucfg.twist = !ucfg.twist; break;
+    case 1: ucfg.rot = (ucfg.rot + 1) % 5; break;   // 0° → 90° → 180° → 270° → auto
+    case 2: {
+      int i = 0;
+      while (i < 4 && BRIGHT_STEPS[i] <= ucfg.bright) i++;
+      ucfg.bright = BRIGHT_STEPS[i % 4];
+      break;
+    }
+    case 3: ucfg.artbg = !ucfg.artbg; artbg_dirty = true; break;
+    case 4: ucfg.lift = !ucfg.lift; break;
+    case 5: ucfg.wifi_save = !ucfg.wifi_save; break;
+    case 6: ucfg.clock = !ucfg.clock; break;
+    case 7: ucfg.clock_play = !ucfg.clock_play; break;
+    case 8: ucfg.night = !ucfg.night; break;
+    case 9: ucfg.tap = !ucfg.tap; break;
+    case 10: ucfg.shake = !ucfg.shake; break;
+  }
   ucfg_dirty = true;
 }
 static void save_ucfg() {
@@ -1227,6 +1271,7 @@ void setup() {
   load_relay();
   music_set_qr_cb(on_qr_request);
   music_set_twist_cb(twist_get, twist_toggle);
+  music_set_settings_cb(set_count, set_label, set_act);
   music_set_info_cb(info_text);
   bool force_portal = false;
   if (digitalRead(BOOT_BTN_PIN) == LOW) {
@@ -1480,6 +1525,9 @@ static long secs_to_alarm() {
 
 void loop() {
   if (ucfg_dirty) { ucfg_dirty = false; save_ucfg(); }   // zmiana z menu pilota / przycisku
+  if (artbg_dirty) { artbg_dirty = false; music_set_artbg(ucfg.artbg); }
+  static int rot_applied = -2;   // bez akcelerometru obrót z menu ustawiamy tutaj (z nim robi to imu_tick)
+  if (!imu_ok && ucfg.rot < 4 && ucfg.rot != rot_applied && bsp_lvgl_lock(200)) { bsp_set_rotation(ucfg.rot); bsp_lvgl_unlock(); rot_applied = ucfg.rot; }
   web.handleClient();
 
   // BOOT i KEY: krótkie naciśnięcie (po puszczeniu) i długie (po 0,8 s trzymania)

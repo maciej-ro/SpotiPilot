@@ -1,6 +1,10 @@
 # Changelog
 
-## 7.1.1 · December 2026 · current
+## 7.2 · December 2026 · current
+
+- **Settings on the remote:** Menu → *Settings ›* now has the most used web-panel options, each toggled with a tap and saved at once: volume dial lock, screen rotation, brightness, cover-coloured background, lift to wake, Wi-Fi off when the screen is off, clock instead of black, clock while playing, night mode, tap = play/pause and shake = next.
+
+## 7.1.1 · December 2026
 
 - New **Playback ›** submenu with shuffle, repeat and the sleep timer; *Now playing ›* now holds only options for the current track. Top level: Now playing ›, Library ›, Playback ›, Devices, Settings ›, About.
 

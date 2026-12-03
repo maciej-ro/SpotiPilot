@@ -28,6 +28,7 @@ void music_set_hint(const char *text);   // podpowiedź, gdy nic nie gra (np. ad
 void music_qr(const char *title, const char *data, const char *caption, bool closable);
 void music_set_qr_cb(void (*cb)());
 void music_set_twist_cb(bool (*get)(), void (*toggle)());   // menu: blokada pokrętła głośności
+void music_set_settings_cb(int (*count)(), String (*label)(int), void (*act)(int));   // menu "Ustawienia": przełączniki
 void music_set_info_cb(String (*cb)());   // pozycja menu "Informacje": zwraca linie "etykieta\twartość\n"   // pozycja menu "Kod QR do ustawień"   // przytrzymanie palca na ekranie (np. pokaż QR ustawień)
 
 // Górny pasek: status połączenia (środek), sygnał Wi-Fi (lewo), bateria (prawo)

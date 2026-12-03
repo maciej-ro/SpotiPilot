@@ -28,6 +28,11 @@ static bool qr_closable = false;
 static void (*qr_cb)() = nullptr;   // "Kod QR do ustawień" z menu
 static bool (*twist_get_cb)() = nullptr;   // menu: pokrętło głośności włączone?
 static void (*twist_toggle_cb)() = nullptr;
+// menu "Ustawienia": lista przełączników z programu głównego (te same co w panelu WWW)
+static int (*set_count_cb)() = nullptr;
+static String (*set_label_cb)(int) = nullptr;
+static void (*set_act_cb)(int) = nullptr;
+#define M_SETITEM 100   // pozycje ustawień: 100 + numer
 static String (*info_cb)() = nullptr;   // "Informacje": linie "etykieta\twartość\n"
 static uint8_t art_buf[ART * ART * 2] __attribute__((aligned(4)));
 static uint32_t art_shown_id = 0, art_wanted_id = 0;
@@ -401,6 +406,7 @@ static void row_text(lv_obj_t *b, const char *txt, uint32_t col, int y, int w = 
 static const char *REP_PL[] = {"wyłączone", "playlista", "jeden utwór"}, *REP_EN[] = {"off", "playlist", "one track"};
 #define REP_TXT (g_lang ? REP_EN : REP_PL)
 static String menu_label(int a) {
+  if (a >= M_SETITEM) return set_label_cb ? set_label_cb(a - M_SETITEM) : String();
   switch (a) {
     case 0: return T("Playlisty", "Playlists");
     case 1: return T("Ostatnio słuchane", "Recently played");
@@ -440,6 +446,11 @@ static void ev_menu(lv_event_t *e) {
     if (m) snprintf(t, sizeof(t), T("Pauza za %d min", "Pause in %d min"), m); else strcpy(t, T("Wyłącznik czasowy wyłączony", "Sleep timer off"));
     toast(t);
     lv_async_call(menu_async, NULL);
+    return;
+  }
+  if (a >= M_SETITEM) {   // ustawienie: przełącz w miejscu (zapis i zastosowanie robi program główny)
+    if (set_act_cb) set_act_cb(a - M_SETITEM);
+    lv_label_set_text(lv_obj_get_child(b, 0), menu_label(a).c_str());
     return;
   }
   if (a == M_NOW || a == M_LIB || a == M_SET || a == M_PLAY) { mgrp = a - M_NOW + 1; lv_async_call(menu_async, NULL); return; }
@@ -505,7 +516,14 @@ static void build_menu() {
   static const int G_NOW[] = {7, 8, 14, 11, M_LIKE, -1};   // bieżący utwór
   static const int G_PLAY[] = {6, 5, 4, -1};                // losowo, powtarzanie, wyłącznik czasowy
   static const int G_LIB[] = {0, 1, 2, 12, -1};
-  static const int G_SET[] = {13, 9, -1};
+  static int G_SET[24];   // ustawienia z programu głównego + kod QR
+  {
+    int n = 0, cnt = set_count_cb ? set_count_cb() : 0;
+    if (!set_count_cb && twist_get_cb) G_SET[n++] = 13;
+    for (int k = 0; k < cnt && n < 22; k++) G_SET[n++] = M_SETITEM + k;
+    G_SET[n++] = 9;
+    G_SET[n] = -1;
+  }
   static const int *const G[] = {G_MAIN, G_NOW, G_LIB, G_SET, G_PLAY};
   for (const int *p = G[mgrp]; *p >= 0; p++) {
     int i = *p;
@@ -1485,6 +1503,7 @@ void music_qr(const char *title, const char *data, const char *caption, bool clo
 
 void music_set_qr_cb(void (*cb)()) { qr_cb = cb; }
 void music_set_twist_cb(bool (*get)(), void (*toggle)()) { twist_get_cb = get; twist_toggle_cb = toggle; }
+void music_set_settings_cb(int (*count)(), String (*label)(int), void (*act)(int)) { set_count_cb = count; set_label_cb = label; set_act_cb = act; }
 void music_set_info_cb(String (*cb)()) { info_cb = cb; }
 
 void music_set_status(const char *text, uint32_t color) {

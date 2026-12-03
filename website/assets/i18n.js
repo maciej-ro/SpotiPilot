@@ -33,7 +33,7 @@ window.SP_I18N = {
       "nav.download": "Pobierz",
       "nav.help": "Pomoc",
       // ---- hero
-      "hero.version_6_4_december": "<i></i>Wersja 7.1.1 · grudzień 2026",
+      "hero.version_6_4_december": "<i></i>Wersja 7.2 · grudzień 2026",
       "hero.your_music_one_hand": "Twoja muzyka.<br/><em>W jednej dłoni.</em>",
       "hero.spotipilot_standalone_spotify_connect": "SpotiPilot to samodzielny pilot do Spotify Connect na płytce z ekranem AMOLED 2,16\". Nie potrzebuje telefonu: sam łączy się z Wi-Fi i ze Spotify, pokazuje okładki, steruje każdym głośnikiem w domu, a głośność zmieniasz obrotem pilota w dłoni.",
       "hero.what_does": "Co potrafi",
@@ -179,7 +179,7 @@ window.SP_I18N = {
       "guide.m_now": "<b>Teraz gra ›</b>: album, wykonawca, radio, dodaj do playlisty, polub",
       "guide.m_play": "<b>Odtwarzanie ›</b>: losowo, powtarzanie, wyłącznik czasowy",
       "guide.m_lib": "<b>Biblioteka ›</b>: playlisty (przytrzymaj, aby przypiąć), ostatnio słuchane, kolejka, często pomijane",
-      "guide.m_set": "<b>Ustawienia ›</b>: blokada pokrętła głośności, kod QR do panelu WWW",
+      "guide.m_set": "<b>Ustawienia ›</b>: pokrętło, obrót ekranu, jasność, tło okładki, podniesienie budzi, Wi-Fi przy zgaszonym, zegar, tryb nocny, gesty, kod QR",
       "guide.m_about": "<b>Informacje</b>: wersja, adres IP, Wi-Fi, pamięć",
       "guide.playlists_hold_pin_shortcuts": "<b>Playlisty</b>: przytrzymaj, aby przypiąć do skrótów",
       "guide.tracks_hold_add_queue": "<b>Utwory</b>: przytrzymaj, aby dodać do kolejki",
@@ -285,6 +285,8 @@ window.SP_I18N = {
       "versions.what_changed": "Co się zmieniało",
       "versions.project_started_as_voice": "Projekt zaczynał jako asystent głosowy. Z czasem stał się pełnym pilotem Spotify.",
       "versions.december_2026_current": "grudzień 2026 · aktualna",
+      "versions.v72_settings": "Ustawienia na pilocie: obrót ekranu, jasność, tło okładki, podniesienie budzi, Wi-Fi przy zgaszonym, zegar, tryb nocny, gesty",
+      "versions.v71_r": "porządek w menu",
       "versions.v71_menu": "Uporządkowane menu: Teraz gra ›, Biblioteka ›, Odtwarzanie ›, Urządzenia, Ustawienia ›, Informacje",
       "versions.v71_covers": "Okładki kolejnych utworów znów wczytują się z wyprzedzeniem",
       "versions.v70_r": "dymki i przycisk głośności",
@@ -360,7 +362,7 @@ window.SP_I18N = {
       "help.remote_froze_restarted": "Pilot się zawiesił albo zrestartował",
       "help.log_tab_has_event": "W zakładce Dziennik jest historia zdarzeń, a w zakładce Aktualizacja raport awarii z ostatnim powodem restartu. Wyślij go autorowi razem z numerem wersji.",
       // ---- footer
-      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · wersja 7.1",
+      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · wersja 7.2",
       "footer.independent_project_not_affiliated": "Projekt niezależny, niezwiązany ze Spotify AB. „Spotify” jest znakiem towarowym Spotify AB.",
       // ---- js
       "js.paused": "Pauza",
@@ -395,7 +397,7 @@ window.SP_I18N = {
       "nav.download": "Download",
       "nav.help": "Help",
       // ---- hero
-      "hero.version_6_4_december": "<i></i>Version 7.1.1 · December 2026",
+      "hero.version_6_4_december": "<i></i>Version 7.2 · December 2026",
       "hero.your_music_one_hand": "Your music.<br/><em>In one hand.</em>",
       "hero.spotipilot_standalone_spotify_connect": "SpotiPilot is a standalone Spotify Connect remote built on a board with a 2.16\" AMOLED screen. No phone needed: it connects to Wi-Fi and Spotify on its own, shows album covers, controls every speaker in your home, and you change the volume by turning the remote in your hand.",
       "hero.what_does": "What it does",
@@ -541,7 +543,7 @@ window.SP_I18N = {
       "guide.m_now": "<b>Now playing ›</b>: album, artist, radio, add to playlist, like",
       "guide.m_play": "<b>Playback ›</b>: shuffle, repeat, sleep timer",
       "guide.m_lib": "<b>Library ›</b>: playlists (hold to pin), recently played, queue, often skipped",
-      "guide.m_set": "<b>Settings ›</b>: volume dial lock, QR code to the web panel",
+      "guide.m_set": "<b>Settings ›</b>: volume dial, screen rotation, brightness, cover background, lift to wake, Wi-Fi off when screen off, clock, night mode, gestures, QR code",
       "guide.m_about": "<b>About</b>: version, IP address, Wi-Fi, memory",
       "guide.playlists_hold_pin_shortcuts": "<b>Playlists</b>: hold to pin to shortcuts",
       "guide.tracks_hold_add_queue": "<b>Tracks</b>: hold to add to the queue",
@@ -647,6 +649,8 @@ window.SP_I18N = {
       "versions.what_changed": "What changed",
       "versions.project_started_as_voice": "The project started as a voice assistant. Over time it became a full Spotify remote.",
       "versions.december_2026_current": "December 2026 · current",
+      "versions.v72_settings": "Settings on the remote: screen rotation, brightness, cover background, lift to wake, Wi-Fi off when screen off, clock, night mode, gestures",
+      "versions.v71_r": "tidier menu",
       "versions.v71_menu": "Tidier menu: Now playing ›, Library ›, Playback ›, Devices, Settings ›, About",
       "versions.v71_covers": "Covers of upcoming tracks are prefetched reliably again",
       "versions.v70_r": "bubbles and volume button",
@@ -722,7 +726,7 @@ window.SP_I18N = {
       "help.remote_froze_restarted": "The remote froze or restarted",
       "help.log_tab_has_event": "The Log tab has the event history and the Update tab has a crash report with the last restart reason. Send it to the author together with the version number.",
       // ---- footer
-      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · version 7.1",
+      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · version 7.2",
       "footer.independent_project_not_affiliated": "An independent project, not affiliated with Spotify AB. “Spotify” is a trademark of Spotify AB.",
       // ---- js
       "js.paused": "Paused",
