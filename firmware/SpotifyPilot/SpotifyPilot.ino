@@ -40,7 +40,7 @@
 #include "spotify_client.h"
 #include "i18n.h"
 
-#define FW_VERSION   "6.6"
+#define FW_VERSION   "6.7"
 #define AP_NAME      "Spotify-Pilot"
 #define HOSTNAME     "pilot"
 #define BOOT_BTN_PIN BSP_BOOT_BUTTON
@@ -130,6 +130,13 @@ static void load_ucfg() {
   ucfg.wifi_save = p.getBool("wsave", ucfg.wifi_save);
   ucfg.clock_play = p.getBool("clkpl", ucfg.clock_play);
   p.end();
+}
+// blokada pokrętła z menu pilota albo z przycisku – zapis do NVS robi pętla główna (nie zadanie ekranu)
+static volatile bool ucfg_dirty = false;
+static bool twist_get() { return ucfg.twist; }
+static void twist_toggle() {
+  ucfg.twist = !ucfg.twist;
+  ucfg_dirty = true;
 }
 static void save_ucfg() {
   Preferences p;
@@ -670,16 +677,16 @@ static void send_settings(const String &msg = "", String tab = "") {
 
   // ================= przyciski i gesty
   if (tab == "sterowanie") {
-    const char *ACT_PL[] = {"nic", "play/pauza", "następny utwór", "poprzedni utwór", "polub utwór", "pierwszy skrót", "pokaż skróty", "otwórz menu"};
-    const char *ACT_EN[] = {"nothing", "play/pause", "next track", "previous track", "like track", "first shortcut", "show shortcuts", "open menu"};
+    const char *ACT_PL[] = {"nic", "play/pauza", "następny utwór", "poprzedni utwór", "polub utwór", "pierwszy skrót", "pokaż skróty", "otwórz menu", "włącz/zablokuj pokrętło"};
+    const char *ACT_EN[] = {"nothing", "play/pause", "next track", "previous track", "like track", "first shortcut", "show shortcuts", "open menu", "lock/unlock volume dial"};
     const char *const *ACT = g_lang ? ACT_EN : ACT_PL;
     h += String("<div class=sec><h2>") + T("Przyciski", "Buttons") + "</h2><form method=post action=/input><small>" +
          T("Przyciski z lewej: BOOT, KEY, PWR. Długie naciśnięcie = przytrzymanie ok. 1 s.", "Buttons from the left: BOOT, KEY, PWR. Long press = hold about 1 s.") +
-         "</small>" + sel("boot_act", T("BOOT – krótko", "BOOT – short"), ucfg.boot_act, ACT, 8) +
-         sel("boot_long", T("BOOT – długo", "BOOT – long"), ucfg.boot_long, ACT, 8) +
-         sel("key_act", T("KEY – krótko", "KEY – short"), ucfg.key_act, ACT, 8) +
-         sel("key_long", T("KEY – długo", "KEY – long"), ucfg.key_long, ACT, 8) +
-         sel("pwr_act", T("PWR – krótko (długie przytrzymanie wyłącza pilota)", "PWR – short (a long hold turns the remote off)"), ucfg.pwr_act, ACT, 8) +
+         "</small>" + sel("boot_act", T("BOOT – krótko", "BOOT – short"), ucfg.boot_act, ACT, 9) +
+         sel("boot_long", T("BOOT – długo", "BOOT – long"), ucfg.boot_long, ACT, 9) +
+         sel("key_act", T("KEY – krótko", "KEY – short"), ucfg.key_act, ACT, 9) +
+         sel("key_long", T("KEY – długo", "KEY – long"), ucfg.key_long, ACT, 9) +
+         sel("pwr_act", T("PWR – krótko (długie przytrzymanie wyłącza pilota)", "PWR – short (a long hold turns the remote off)"), ucfg.pwr_act, ACT, 9) +
          "<h3>" + T("Gesty", "Gestures") + "</h3>" +
          chk("tap", T("Podwójne stuknięcie w obudowę = play/pauza", "Double tap on the case = play/pause"), ucfg.tap) +
          chk("shake", T("Potrząśnięcie = następny utwór", "Shake = next track"), ucfg.shake) +
@@ -984,11 +991,11 @@ static void setup_web() {
     web.send(200, "text/html; charset=utf-8", String(CSS) + "<meta http-equiv=refresh content='5;url=/?t=budzik'><p>" + T("Wczytuję listy ze Spotify… strona odświeży się za 5 s.", "Loading lists from Spotify… the page will refresh in 5 s.") + "</p>");
   });
   web.on("/input", HTTP_POST, [gi]() {
-    ucfg.key_act = gi("key_act", ucfg.key_act, 0, 7);
-    ucfg.pwr_act = gi("pwr_act", ucfg.pwr_act, 0, 7);
-    ucfg.boot_act = gi("boot_act", ucfg.boot_act, 0, 7);
-    ucfg.boot_long = gi("boot_long", ucfg.boot_long, 0, 7);
-    ucfg.key_long = gi("key_long", ucfg.key_long, 0, 7);
+    ucfg.key_act = gi("key_act", ucfg.key_act, 0, 8);
+    ucfg.pwr_act = gi("pwr_act", ucfg.pwr_act, 0, 8);
+    ucfg.boot_act = gi("boot_act", ucfg.boot_act, 0, 8);
+    ucfg.boot_long = gi("boot_long", ucfg.boot_long, 0, 8);
+    ucfg.key_long = gi("key_long", ucfg.key_long, 0, 8);
     ucfg.tap = web.hasArg("tap");
     ucfg.shake = web.hasArg("shake");
     ucfg.twist = web.hasArg("twist");
@@ -1202,6 +1209,7 @@ void setup() {
   load_wifi();
   load_relay();
   music_set_qr_cb(on_qr_request);
+  music_set_twist_cb(twist_get, twist_toggle);
   music_set_info_cb(info_text);
   bool force_portal = false;
   if (digitalRead(BOOT_BTN_PIN) == LOW) {
@@ -1310,6 +1318,10 @@ static void do_action(int a, const char *src) {
     }
     case 6: music_open_shortcuts(); break;
     case 7: if (spotify_online()) music_open_menu(); else music_note(T("Menu dostępne po połączeniu ze Spotify", "Menu is available once connected to Spotify")); break;
+    case 8:
+      twist_toggle();
+      music_note(ucfg.twist ? T("Pokrętło głośności włączone", "Volume dial on") : T("Pokrętło głośności zablokowane", "Volume dial locked"));
+      break;
   }
 }
 
@@ -1450,6 +1462,7 @@ static long secs_to_alarm() {
 }
 
 void loop() {
+  if (ucfg_dirty) { ucfg_dirty = false; save_ucfg(); }   // zmiana z menu pilota / przycisku
   web.handleClient();
 
   // BOOT i KEY: krótkie naciśnięcie (po puszczeniu) i długie (po 0,8 s trzymania)

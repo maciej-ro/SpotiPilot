@@ -8,5 +8,5 @@ window.SP_CONFIG = {
     repo: "SpotiPilot",
     branch: "main"
   },
-  firmwareVersion: "6.6"
+  firmwareVersion: "6.7"
 };

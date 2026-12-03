@@ -1,6 +1,10 @@
 # Changelog
 
-## 6.6 · December 2026 · current
+## 6.7 · December 2026 · current
+
+- **Volume dial lock on the remote:** Menu → *Volume dial: on / locked* toggles it in place, and a new button action *lock/unlock volume dial* can be assigned to BOOT, KEY or PWR. The setting is the same one as in the web panel and is saved.
+
+## 6.6 · December 2026
 
 - **New volume screen**, matching the website demo: a black full-screen view with a large ring, the percentage in big digits and the speaker name, instead of a ring drawn over the cover.
 - A tap closes the volume view immediately.

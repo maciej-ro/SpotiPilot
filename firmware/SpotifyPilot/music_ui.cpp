@@ -26,6 +26,8 @@ static lv_obj_t *lbl_play, *overlay, *ov_title, *ov_body;
 static lv_obj_t *qr_box, *qr, *qr_title, *qr_cap;
 static bool qr_closable = false;
 static void (*qr_cb)() = nullptr;   // "Kod QR do ustawień" z menu
+static bool (*twist_get_cb)() = nullptr;   // menu: pokrętło głośności włączone?
+static void (*twist_toggle_cb)() = nullptr;
 static String (*info_cb)() = nullptr;   // "Informacje": linie "etykieta\twartość\n"
 static uint8_t art_buf[ART * ART * 2] __attribute__((aligned(4)));
 static uint32_t art_shown_id = 0, art_wanted_id = 0;
@@ -344,6 +346,7 @@ static String menu_label(int a) {
     case 10: return T("Informacje", "About");
     case 11: return T("Dodaj do playlisty", "Add to playlist");
     case 12: return T("Często pomijane", "Often skipped");
+    case 13: return String(T("Pokrętło głośności: ", "Volume dial: ")) + (twist_get_cb && twist_get_cb() ? T("włączone", "on") : T("zablokowane", "locked"));
   }
   return "";
 }
@@ -383,7 +386,8 @@ static void ev_menu(lv_event_t *e) {
     spotify_cmd(RS[repeat_mode]);
   } else if (a == 6) {
     shuffle_on = !shuffle_on;
-    spotify_cmd(shuffle_on ? "shuffle:1" : "shuffle:0");
+    spotify_cmd(shuffle_on ? "shuffle:1" : "shuffle:0");  } else if (a == 13) {
+    if (twist_toggle_cb) twist_toggle_cb();
   }
   lv_label_set_text(lv_obj_get_child(b, 0), menu_label(a).c_str());   // zmiana w miejscu
 }
@@ -398,9 +402,9 @@ static void build_menu() {
     }
     return;
   }
-  static const int ORDER[] = {7, 8, 11, 0, 1, 2, 3, 4, 5, 6, 12, 9, 10};   // bieżący utwór (album, wykonawca, dodaj) na górze
+  static const int ORDER[] = {7, 8, 11, 0, 1, 2, 3, 4, 5, 6, 13, 12, 9, 10};   // bieżący utwór (album, wykonawca, dodaj) na górze
   for (int i : ORDER) {
-    if ((i == 7 && !cur_album_name.length()) || (i == 8 && !cur_artist_name.length()) || (i == 11 && liked < 0)) continue;
+    if ((i == 7 && !cur_album_name.length()) || (i == 8 && !cur_artist_name.length()) || (i == 11 && liked < 0) || (i == 13 && !twist_get_cb)) continue;
     lv_obj_t *b = row_btn(pl_list, 68, i == 7 || i == 8 || i == 11 ? 0x14301F : 0x1C1C1E);
     lv_obj_set_user_data(b, (void *)(intptr_t)i);
     lv_obj_add_event_cb(b, ev_menu, LV_EVENT_CLICKED, NULL);
@@ -1365,6 +1369,7 @@ void music_qr(const char *title, const char *data, const char *caption, bool clo
 }
 
 void music_set_qr_cb(void (*cb)()) { qr_cb = cb; }
+void music_set_twist_cb(bool (*get)(), void (*toggle)()) { twist_get_cb = get; twist_toggle_cb = toggle; }
 void music_set_info_cb(String (*cb)()) { info_cb = cb; }
 
 void music_set_status(const char *text, uint32_t color) {

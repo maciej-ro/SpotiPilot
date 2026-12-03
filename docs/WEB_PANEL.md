@@ -49,7 +49,7 @@ On battery only: **Deep sleep after (min, 0 = never)** and **Turn Wi-Fi off whil
 
 ### Controls
 
-- **Buttons:** short and long press actions for **BOOT**, **KEY** and **PWR**. A long hold on PWR always turns the remote off. The actions are: *nothing, play/pause, next track, previous track, like track, first shortcut, show shortcuts, open menu*.
+- **Buttons:** short and long press actions for **BOOT**, **KEY** and **PWR**. A long hold on PWR always turns the remote off. The actions are: *nothing, play/pause, next track, previous track, like track, first shortcut, show shortcuts, open menu, lock/unlock volume dial*.
 - **Gestures:**
   - Double tap on the case = play/pause,
   - Shake = next track,

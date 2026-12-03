@@ -1,6 +1,6 @@
 # SpotiPilot – User guide
 
-This guide covers firmware **6.6**. Names of screens and buttons are given as they appear in the English UI. The remote and its web panel can also be switched to Polish.
+This guide covers firmware **6.7**. Names of screens and buttons are given as they appear in the English UI. The remote and its web panel can also be switched to Polish.
 
 ## Contents
 
@@ -96,7 +96,7 @@ The three buttons are on the top edge. From the left: **BOOT**, **KEY**, **PWR**
 | KEY | configurable | configurable |
 | PWR | configurable | holding it turns the remote off |
 
-Available actions: *nothing, play/pause, next track, previous track, like track, first shortcut, show shortcuts, open menu*.
+Available actions: *nothing, play/pause, next track, previous track, like track, first shortcut, show shortcuts, open menu, lock/unlock volume dial*.
 When the screen is off, the first press only wakes it.
 
 ## The menu
@@ -113,6 +113,7 @@ Further down:
 - **Recently played**, **Liked Songs**, **Queue**.
 - **Devices:** move playback to another Spotify Connect device.
 - **Shuffle** and **Repeat:** toggle in place.
+- **Volume dial: on / locked:** turns the turn-the-remote volume control on or off, so the volume does not change when you carry or put the remote down.
 - **Sleep timer:** pause after 15, 30, 45, 60 or 90 minutes.
 - **Often skipped:** playlist tracks you skipped within the first 30 s. Remove them from the playlist with one tap.
 - **Settings QR code:** opens the web panel on your phone.
