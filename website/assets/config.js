@@ -4,7 +4,7 @@
  */
 window.SP_CONFIG = {
   github: {
-    user: "Lordzik",
+    user: "maciej-ro",
     repo: "SpotiPilot",
     branch: "main"
   },
