@@ -3,7 +3,9 @@
 **A standalone Spotify Connect remote for the Waveshare ESP32-C6-Touch-AMOLED-2.16.**
 No phone and no computer needed: it joins your Wi-Fi, logs in to Spotify and controls whatever device is playing: a speaker, phone, computer or TV.
 
-![SpotiPilot website preview](docs/img/hero.png)
+[![SpotiPilot website preview](docs/img/hero.png)](https://kill.ninja/SpotiPilot/)
+
+**🌐 Website: [kill.ninja/SpotiPilot](https://kill.ninja/SpotiPilot/)** · [Download ZIP](https://github.com/maciej-ro/SpotiPilot/archive/refs/heads/main.zip) · [Firmware .bin](release/SpotifyPilot.bin)
 
 > Firmware **6.4** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
 
@@ -82,7 +84,7 @@ docs/                    Documentation
 
 ## Website
 
-The project website is in [`website/`](website/). It is a static page, so just open `index.html`.
+The project website is live at **https://kill.ninja/SpotiPilot/**. Its source is in [`website/`](website/); it is a static page, so you can also just open `index.html`.
 All texts live in one file, [`website/assets/i18n.js`](website/assets/i18n.js), so you add a language by copying one block; see [docs/TRANSLATING.md](docs/TRANSLATING.md).
 The GitHub links on the page come from [`website/assets/config.js`](website/assets/config.js).
 
