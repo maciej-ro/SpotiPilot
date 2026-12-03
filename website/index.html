@@ -7,7 +7,7 @@
 <meta content='SpotiPilot – samodzielny pilot Spotify Connect z ekranem AMOLED 2,16" na płytce Waveshare ESP32-C6. Autor: Maciej Rogacki.' data-i18n-attr="content:meta.spotipilot_standalone_spotify_connect" name="description"/>
 <meta content="#0f0f10" name="theme-color"/>
 <link href="assets/logo.svg" rel="icon" type="image/svg+xml"/>
-<link href="assets/style.css?v=7.1.0" rel="stylesheet"/>
+<link href="assets/style.css?v=7.1.1" rel="stylesheet"/>
 
 
 </head>
@@ -35,7 +35,7 @@
 <header class="hero" id="top">
 <div class="wrap">
 <div>
-<span class="pill" data-i18n="hero.version_6_4_december"><i></i>Wersja 7.1 · grudzień 2026</span>
+<span class="pill" data-i18n="hero.version_6_4_december"><i></i>Wersja 7.1.1 · grudzień 2026</span>
 <h1 data-i18n="hero.your_music_one_hand">Twoja muzyka.<br/><em>W jednej dłoni.</em></h1>
 <p class="lead" data-i18n="hero.spotipilot_standalone_spotify_connect">SpotiPilot to samodzielny pilot do Spotify Connect na płytce z ekranem AMOLED 2,16". Nie potrzebuje telefonu: sam łączy się z Wi-Fi i ze Spotify, pokazuje okładki, steruje każdym głośnikiem w domu, a głośność zmieniasz obrotem pilota w dłoni.</p>
 <div class="btns">
@@ -147,9 +147,10 @@
 <g class="mrows">
 <rect fill="#1f8a3a" height="40" rx="9" width="300" x="70" y="134"></rect><text data-i18n="hero.m_now" fill="#fff" x="84" y="159">Teraz gra: Nocna jazda</text><text fill="#8e8e93" font-size="20" text-anchor="end" x="358" y="161">›</text>
 <rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="180"></rect><text data-i18n="hero.m_lib" fill="#fff" x="84" y="205">Biblioteka</text><text fill="#8e8e93" font-size="20" text-anchor="end" x="358" y="207">›</text>
-<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="226"></rect><text data-i18n="hero.m_dev" fill="#fff" x="84" y="251">Urządzenia</text>
-<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="272"></rect><text data-i18n="hero.m_set" fill="#fff" x="84" y="297">Ustawienia</text><text fill="#8e8e93" font-size="20" text-anchor="end" x="358" y="299">›</text>
-<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="318"></rect><text data-i18n="hero.m_about" fill="#fff" x="84" y="343">Informacje</text>
+<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="226"></rect><text data-i18n="hero.m_play" fill="#fff" x="84" y="251">Odtwarzanie</text><text fill="#8e8e93" font-size="20" text-anchor="end" x="358" y="253">›</text>
+<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="272"></rect><text data-i18n="hero.m_dev" fill="#fff" x="84" y="297">Urządzenia</text>
+<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="318"></rect><text data-i18n="hero.m_set" fill="#fff" x="84" y="343">Ustawienia</text><text fill="#8e8e93" font-size="20" text-anchor="end" x="358" y="345">›</text>
+<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="364"></rect><text data-i18n="hero.m_about" fill="#fff" x="84" y="389">Informacje</text>
 </g>
 <g class="mrows2" style="opacity:0">
 <rect fill="#1f8a3a" height="40" rx="9" width="300" x="70" y="134"></rect><text data-i18n="hero.album_night_city" fill="#fff" x="84" y="159">Album: Nocne miasto</text>
@@ -157,9 +158,6 @@
 <rect fill="#1f8a3a" height="40" rx="9" width="300" x="70" y="226"></rect><text data-i18n="hero.radio_sample_band" fill="#fff" x="84" y="251">Radio: Zespół Przykładowy</text>
 <rect fill="#1f8a3a" height="40" rx="9" width="300" x="70" y="272"></rect><text data-i18n="hero.add_playlist" fill="#fff" x="84" y="297">Dodaj do playlisty</text>
 <rect fill="#1f8a3a" height="40" rx="9" width="300" x="70" y="318"></rect><text data-i18n="hero.like_add" fill="#fff" x="84" y="343">Dodaj do polubionych</text>
-<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="364"></rect><text data-i18n="hero.shuffle_on" fill="#fff" x="84" y="389">Losowo: włączone</text>
-<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="410"></rect><text data-i18n="hero.repeat_off" fill="#fff" x="84" y="435">Powtarzanie: wył.</text>
-<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="456"></rect><text data-i18n="hero.sleep_off" fill="#fff" x="84" y="481">Wyłącznik czasowy: wył.</text>
 </g>
 </g>
 <!-- komunikat -->
@@ -277,8 +275,9 @@
 <li data-i18n="guide.double_tap_like">Podwójne stuknięcie w okładkę: polub</li>
 <li data-i18n="guide.vol_button">Przycisk głośności (prawa strona okładki): duży suwak i procent</li></ul></div>
 <div class="card"><h3>Menu</h3><ul style="color:var(--dim);padding-left:18px;margin:0">
-<li data-i18n="guide.m_now"><b>Teraz gra ›</b>: album, wykonawca, radio, dodaj do playlisty, polub, losowo, powtarzanie, wyłącznik czasowy</li>
+<li data-i18n="guide.m_now"><b>Teraz gra ›</b>: album, wykonawca, radio, dodaj do playlisty, polub</li>
 <li data-i18n="guide.m_lib"><b>Biblioteka ›</b>: playlisty (przytrzymaj, aby przypiąć), ostatnio słuchane, kolejka, często pomijane</li>
+<li data-i18n="guide.m_play"><b>Odtwarzanie ›</b>: losowo, powtarzanie, wyłącznik czasowy</li>
 <li data-i18n="guide.devices_where_music_plays"><b>Urządzenia</b>: gdzie gra muzyka</li>
 <li data-i18n="guide.m_set"><b>Ustawienia ›</b>: blokada pokrętła głośności, kod QR do panelu WWW</li>
 <li data-i18n="guide.m_about"><b>Informacje</b>: wersja, adres IP, Wi-Fi, pamięć</li>
@@ -412,8 +411,8 @@
 <p data-i18n="versions.project_started_as_voice">Projekt zaczynał jako asystent głosowy. Z czasem stał się pełnym pilotem Spotify.</p>
 </div>
 <div class="tl">
-<div class="ver now reveal"><div class="card"><div class="vh"><b>7.1</b><span data-i18n="versions.december_2026_current">grudzień 2026 · aktualna</span></div><ul>
-<li data-i18n="versions.v71_menu">Uporządkowane menu: Teraz gra ›, Biblioteka ›, Urządzenia, Ustawienia ›, Informacje</li>
+<div class="ver now reveal"><div class="card"><div class="vh"><b>7.1.1</b><span data-i18n="versions.december_2026_current">grudzień 2026 · aktualna</span></div><ul>
+<li data-i18n="versions.v71_menu">Uporządkowane menu: Teraz gra ›, Biblioteka ›, Odtwarzanie ›, Urządzenia, Ustawienia ›, Informacje</li>
 <li data-i18n="versions.v71_covers">Okładki kolejnych utworów znów wczytują się z wyprzedzeniem</li></ul></div></div>
 <div class="ver reveal"><div class="card"><div class="vh"><b>7.0</b><span data-i18n="versions.v70_r">dymki i przycisk głośności</span></div><ul>
 <li data-i18n="versions.v70_bubble">Komunikaty (następny, poprzedni, dodano do playlisty, błędy) w ciemnym dymku u góry ekranu zamiast kolorowego napisu</li>
@@ -497,8 +496,8 @@
 <div data-i18n="footer.independent_project_not_affiliated">Projekt niezależny, niezwiązany ze Spotify AB. „Spotify” jest znakiem towarowym Spotify AB.</div>
 </div>
 </footer>
-<script src="assets/config.js?v=7.1.0"></script>
-<script src="assets/i18n.js?v=7.1.0"></script>
-<script src="assets/app.js?v=7.1.0"></script>
+<script src="assets/config.js?v=7.1.1"></script>
+<script src="assets/i18n.js?v=7.1.1"></script>
+<script src="assets/app.js?v=7.1.1"></script>
 </body>
 </html>

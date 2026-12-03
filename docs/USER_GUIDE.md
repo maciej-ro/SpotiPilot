@@ -105,20 +105,23 @@ When the screen is off, the first press only wakes it.
 
 The menu is short and grouped. Rows with an arrow **›** open a submenu; the back button (or a swipe to the right) returns one level up.
 
-**Now playing: <title> ›** – everything about the current track and playback:
+**Now playing: <title> ›** – everything about the current track:
 
 - **Album: …** / **Artist: …** play the album or the artist.
 - **Radio: …** plays all tracks of the current artist shuffled. When they run out, Spotify carries on with similar music, provided **Autoplay** is on in the Spotify app (Settings → Playback). Shuffle stays on afterwards.
 - **Add to playlist** adds the track to one of your playlists.
 - **Add to / Remove from Liked Songs.**
-- **Shuffle** and **Repeat:** toggle in place.
-- **Sleep timer:** pause after 15, 30, 45, 60 or 90 minutes.
 
 **Library ›**
 
 - **Playlists:** hold one to pin it to the cover shortcuts. Liked Songs are at the top of the list.
 - **Recently played** and **Queue.**
 - **Often skipped:** tracks from your playlists and Liked Songs that were skipped within the first 30 s, whether you skipped on the remote, your phone, a computer or a speaker. Going back, picking another track yourself or switching playlists does not count. *Remove* takes the track off that playlist (or out of Liked Songs); holding a row forgets it. Only playlists you own can be edited.
+
+**Playback ›**
+
+- **Shuffle** and **Repeat:** toggle in place.
+- **Sleep timer:** pause after 15, 30, 45, 60 or 90 minutes.
 
 **Devices** – move playback to another Spotify Connect device.
 

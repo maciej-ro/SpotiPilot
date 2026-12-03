@@ -59,9 +59,9 @@ static bool seeking = false;
 // menu i jego ekrany (jeden panel, jedna lista naraz – oszczędność RAM)
 enum View { V_MENU, V_PL, V_TR, V_RECENT, V_QUEUE, V_DEV, V_TIMER, V_INFO, V_ADDPL, V_SKIPS };
 static View view = V_MENU;
-// grupa menu: 0 = główne, 1 = Teraz gra, 2 = Biblioteka, 3 = Ustawienia (podmenu to też widok V_MENU)
+// grupa menu: 0 = główne, 1 = Teraz gra, 2 = Biblioteka, 3 = Ustawienia, 4 = Odtwarzanie (podmenu to też widok V_MENU)
 static int mgrp = 0;
-enum { M_NOW = 20, M_LIB = 21, M_SET = 22, M_LIKE = 15 };
+enum { M_NOW = 20, M_LIB = 21, M_SET = 22, M_PLAY = 23, M_LIKE = 15 };
 static uint32_t sleep_until = 0;     // wyłącznik czasowy (0 = wył.)
 #define DEV_MAX 10
 static String dev_id[DEV_MAX], dev_name[DEV_MAX];
@@ -234,8 +234,8 @@ static void show_view(View v, const char *title, bool use_tr, const char *loadin
 static void menu_async(void *) {
   lv_obj_clean(tr_list);
   lv_obj_clean(pl_list);
-  static const char *const GT_PL[] = {"Menu", "Teraz gra", "Biblioteka", "Ustawienia"};
-  static const char *const GT_EN[] = {"Menu", "Now playing", "Library", "Settings"};
+  static const char *const GT_PL[] = {"Menu", "Teraz gra", "Biblioteka", "Ustawienia", "Odtwarzanie"};
+  static const char *const GT_EN[] = {"Menu", "Now playing", "Library", "Settings", "Playback"};
   show_view(V_MENU, T(GT_PL[mgrp], GT_EN[mgrp]), false, NULL);
   build_menu();
 }
@@ -423,6 +423,7 @@ static String menu_label(int a) {
     case M_NOW: return cur_title.length() ? String(T("Teraz gra: ", "Now playing: ")) + cur_title : String(T("Teraz gra", "Now playing"));
     case M_LIB: return T("Biblioteka", "Library");
     case M_SET: return T("Ustawienia", "Settings");
+    case M_PLAY: return T("Odtwarzanie", "Playback");
     case M_LIKE: return liked == 1 ? T("Usuń z polubionych", "Remove from Liked Songs") : T("Dodaj do polubionych", "Add to Liked Songs");
     case 13: return String(T("Pokrętło głośności: ", "Volume dial: ")) + (twist_get_cb && twist_get_cb() ? T("włączone", "on") : T("zablokowane", "locked"));
   }
@@ -441,7 +442,7 @@ static void ev_menu(lv_event_t *e) {
     lv_async_call(menu_async, NULL);
     return;
   }
-  if (a == M_NOW || a == M_LIB || a == M_SET) { mgrp = a - M_NOW + 1; lv_async_call(menu_async, NULL); return; }
+  if (a == M_NOW || a == M_LIB || a == M_SET || a == M_PLAY) { mgrp = a - M_NOW + 1; lv_async_call(menu_async, NULL); return; }
   if (a == M_LIKE) {
     if (liked < 0) return;
     liked = !liked;
@@ -500,15 +501,16 @@ static void build_menu() {
     return;
   }
   // menu w grupach: najpierw krótka lista, dodatkowe opcje dopiero po wejściu w grupę
-  static const int G_MAIN[] = {M_NOW, M_LIB, 3, M_SET, 10, -1};
-  static const int G_NOW[] = {7, 8, 14, 11, M_LIKE, 6, 5, 4, -1};   // bieżący utwór + odtwarzanie
+  static const int G_MAIN[] = {M_NOW, M_LIB, M_PLAY, 3, M_SET, 10, -1};
+  static const int G_NOW[] = {7, 8, 14, 11, M_LIKE, -1};   // bieżący utwór
+  static const int G_PLAY[] = {6, 5, 4, -1};                // losowo, powtarzanie, wyłącznik czasowy
   static const int G_LIB[] = {0, 1, 2, 12, -1};
   static const int G_SET[] = {13, 9, -1};
-  static const int *const G[] = {G_MAIN, G_NOW, G_LIB, G_SET};
+  static const int *const G[] = {G_MAIN, G_NOW, G_LIB, G_SET, G_PLAY};
   for (const int *p = G[mgrp]; *p >= 0; p++) {
     int i = *p;
     if ((i == 7 && !cur_album_name.length()) || ((i == 8 || i == 14) && !cur_artist_name.length()) || ((i == 11 || i == M_LIKE) && liked < 0) || (i == 13 && !twist_get_cb)) continue;
-    bool grp = i == M_NOW || i == M_LIB || i == M_SET;
+    bool grp = i == M_NOW || i == M_LIB || i == M_SET || i == M_PLAY;
     bool track = i == M_NOW || i == 7 || i == 8 || i == 11 || i == 14 || i == M_LIKE;   // dotyczy bieżącego utworu – zielone tło
     lv_obj_t *b = row_btn(pl_list, 68, track ? 0x14301F : 0x1C1C1E);
     lv_obj_set_user_data(b, (void *)(intptr_t)i);

@@ -1,6 +1,10 @@
 # Changelog
 
-## 7.1 · December 2026 · current
+## 7.1.1 · December 2026 · current
+
+- New **Playback ›** submenu with shuffle, repeat and the sleep timer; *Now playing ›* now holds only options for the current track. Top level: Now playing ›, Library ›, Playback ›, Devices, Settings ›, About.
+
+## 7.1 · December 2026
 
 - **Tidier menu.** The top level has five rows: **Now playing ›**, **Library ›**, **Devices**, **Settings ›** and **About**. Track options (album, artist, radio, add to playlist, like/unlike) and playback options (shuffle, repeat, sleep timer) live under *Now playing*; playlists, recently played, queue and often skipped under *Library*; the volume dial lock and the settings QR code under *Settings*. Back returns one level up.
 - **Covers of upcoming tracks load reliably again.** A single timeout of the cover server no longer switched cover prefetching off until a restart; prefetch now falls back to HTTPS, frees the Spotify connection when RAM is short, retries failed downloads, and re-reads the queue if it could not be loaded.
