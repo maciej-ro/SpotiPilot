@@ -1,6 +1,6 @@
 # SpotiPilot – User guide
 
-This guide covers firmware **6.7**. Names of screens and buttons are given as they appear in the English UI. The remote and its web panel can also be switched to Polish.
+This guide covers firmware **6.8**. Names of screens and buttons are given as they appear in the English UI. The remote and its web panel can also be switched to Polish.
 
 ## Contents
 
@@ -105,6 +105,7 @@ The first rows are about the current track:
 
 - **Album: …** opens the album.
 - **Artist: …** opens the artist.
+- **Radio: …** plays all tracks of the current artist shuffled. When they run out, Spotify carries on with similar music, provided **Autoplay** is on in the Spotify app (Settings → Playback). Shuffle stays on afterwards.
 - **Add to playlist** adds the track to one of your playlists.
 
 Further down:

@@ -346,6 +346,7 @@ static String menu_label(int a) {
     case 10: return T("Informacje", "About");
     case 11: return T("Dodaj do playlisty", "Add to playlist");
     case 12: return T("Często pomijane", "Often skipped");
+    case 14: return T("Radio: ", "Radio: ") + cur_artist_name;
     case 13: return String(T("Pokrętło głośności: ", "Volume dial: ")) + (twist_get_cb && twist_get_cb() ? T("włączone", "on") : T("zablokowane", "locked"));
   }
   return "";
@@ -370,6 +371,14 @@ static void ev_menu(lv_event_t *e) {
   if (a == 9) {   // kod QR z adresem strony ustawień
     close_pl_box();
     if (qr_cb) qr_cb();
+    return;
+  }
+  if (a == 14) {   // radio artysty: jego utwory losowo, potem Autoodtwarzanie Spotify
+    spotify_cmd("radio");
+    shuffle_on = true;
+    String t = T("Radio: ", "Radio: ") + cur_artist_name + T(" (losowo)", " (shuffled)");
+    toast(t.c_str());
+    close_pl_box();
     return;
   }
   if (a == 7 || a == 8) {
@@ -402,13 +411,13 @@ static void build_menu() {
     }
     return;
   }
-  static const int ORDER[] = {7, 8, 11, 0, 1, 2, 3, 4, 5, 6, 13, 12, 9, 10};   // bieżący utwór (album, wykonawca, dodaj) na górze
+  static const int ORDER[] = {7, 8, 14, 11, 0, 1, 2, 3, 4, 5, 6, 13, 12, 9, 10};   // bieżący utwór (album, wykonawca, dodaj) na górze
   for (int i : ORDER) {
-    if ((i == 7 && !cur_album_name.length()) || (i == 8 && !cur_artist_name.length()) || (i == 11 && liked < 0) || (i == 13 && !twist_get_cb)) continue;
-    lv_obj_t *b = row_btn(pl_list, 68, i == 7 || i == 8 || i == 11 ? 0x14301F : 0x1C1C1E);
+    if ((i == 7 && !cur_album_name.length()) || ((i == 8 || i == 14) && !cur_artist_name.length()) || (i == 11 && liked < 0) || (i == 13 && !twist_get_cb)) continue;
+    lv_obj_t *b = row_btn(pl_list, 68, i == 7 || i == 8 || i == 11 || i == 14 ? 0x14301F : 0x1C1C1E);
     lv_obj_set_user_data(b, (void *)(intptr_t)i);
     lv_obj_add_event_cb(b, ev_menu, LV_EVENT_CLICKED, NULL);
-    row_text(b, menu_label(i).c_str(), i < 4 || i == 7 || i == 8 ? COL_TEXT : COL_DIM, 0);
+    row_text(b, menu_label(i).c_str(), i < 4 || i == 7 || i == 8 || i == 14 ? COL_TEXT : COL_DIM, 0);
   }
 }
 

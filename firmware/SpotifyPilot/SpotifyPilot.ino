@@ -40,7 +40,7 @@
 #include "spotify_client.h"
 #include "i18n.h"
 
-#define FW_VERSION   "6.7"
+#define FW_VERSION   "6.8"
 #define AP_NAME      "Spotify-Pilot"
 #define HOSTNAME     "pilot"
 #define BOOT_BTN_PIN BSP_BOOT_BUTTON

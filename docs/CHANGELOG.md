@@ -1,6 +1,10 @@
 # Changelog
 
-## 6.7 · December 2026 · current
+## 6.8 · December 2026 · current
+
+- **Artist radio:** Menu → *Radio: <artist>* plays all of the current artist's tracks shuffled; when they run out, Spotify continues with similar music if **Autoplay** is on in the Spotify app. (Spotify's own artist radio, recommendations, related artists and artist top tracks are no longer available to development-mode Web API apps.)
+
+## 6.7 · December 2026
 
 - **Volume dial lock on the remote:** Menu → *Volume dial: on / locked* toggles it in place, and a new button action *lock/unlock volume dial* can be assigned to BOOT, KEY or PWR. The setting is the same one as in the web panel and is saved.
 

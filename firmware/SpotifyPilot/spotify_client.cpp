@@ -964,7 +964,7 @@ static void fetch_tracks(int offset, const String &pl_uri) {
 }
 
 static void do_cmd(const char *c) {
-  static const char *const CHANGES[] = {"next", "prev", "pl:", "plpos:", "uri:", "album", "artist", "alarm", "xfer:"};
+  static const char *const CHANGES[] = {"next", "prev", "pl:", "plpos:", "uri:", "album", "artist", "radio", "alarm", "xfer:"};
   for (const char *p : CHANGES)
     if (!strncmp(c, p, strlen(p))) { track_wait_from = cur_uri; track_wait_until = millis() + 4000; break; }
   // kilka gestów głośności pod rząd – wykonaj tylko ostatni
@@ -1009,6 +1009,13 @@ static void do_cmd(const char *c) {
     String body = "{\"context_uri\":\"" + ctx + "\"";
     if (alb && cur_uri.length()) body += ",\"offset\":{\"uri\":\"" + cur_uri + "\"}";
     code = play_body(body + "}");
+    if (code >= 200 && code < 300) st_playing = true;
+  } else if (!strcmp(c, "radio")) {
+    // "radio artysty": Web API nie daje już rekomendacji ani radia Spotify (2024/2026), więc gramy
+    // wszystkie utwory wykonawcy losowo; po ich końcu Spotify gra podobne, jeśli ma włączone Autoodtwarzanie
+    if (!cur_artist.length()) return;
+    simple("PUT", "/shuffle?state=true");
+    code = play_body("{\"context_uri\":\"" + cur_artist + "\"}");
     if (code >= 200 && code < 300) st_playing = true;
   } else if (!strcmp(c, "alarm")) {   // budzik: wybrane urządzenie, cicho, potem playlista
     if (alarm_dev.length()) play_json("", "{\"device_ids\":[\"" + alarm_dev + "\"],\"play\":false}");
