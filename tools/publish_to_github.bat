@@ -15,6 +15,9 @@ if not exist ".git" (
   git remote add origin %URL% || goto :fail
 )
 git remote set-url origin %URL%
+git config user.name "Maciej Rogacki"
+git config user.email "maciej-ro@users.noreply.github.com"
+git config core.autocrlf true
 echo Pobieram stan z GitHuba...
 git fetch -q origin main || goto :fail
 git rev-parse -q --verify HEAD >nul 2>nul || git reset -q origin/main || goto :fail
@@ -30,6 +33,8 @@ if exist "update.bundle" (
 )
 
 git add -A
+echo Zmienione pliki:
+git status --short
 git diff --cached --quiet || git commit -q -m "Update from desktop" || goto :fail
 echo Wysylam na GitHuba...
 git push -u origin main || goto :fail
