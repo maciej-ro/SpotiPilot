@@ -85,8 +85,6 @@ docs/                    Documentation
 ## Website
 
 The project website is live at **https://kill.ninja/SpotiPilot/**. Its source is in [`website/`](website/); it is a static page, so you can also just open `index.html`.
-All texts live in one file, [`website/assets/i18n.js`](website/assets/i18n.js), so you add a language by copying one block; see [docs/TRANSLATING.md](docs/TRANSLATING.md).
-The GitHub links on the page come from [`website/assets/config.js`](website/assets/config.js).
 
 ## Credits and licenses
 
