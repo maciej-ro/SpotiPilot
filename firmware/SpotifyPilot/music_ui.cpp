@@ -70,6 +70,7 @@ static String np_text;   // "teraz gra" pod zegarem
 // natychmiastowa zmiana utworu na ekranie: następny (z kolejki Spotify) i poprzedni (zapamiętany)
 struct TrackInfo { String title, artist, album, art; uint32_t dur = 0; bool valid = false; };
 #define UPC 5
+static String cur_dev_label;   // nazwa urządzenia, na którym gra Spotify (ekran głośności)
 static TrackInfo upc[UPC], hist[UPC];        // kolejne utwory (kolejka Spotify) i historia (do "« Poprzedni")
 static int upc_n = 0, upc_pos = 0, hist_n = 0;
 static String upc_for;                       // dla którego utworu upc[upc_pos] jest następnym
@@ -1145,7 +1146,10 @@ void music_set_state(const char *body) {
   if (strcmp(lv_label_get_text(lbl_title), t_new) != 0) lv_label_set_text(lbl_title, t_new);
   const char *a_new = any ? artist : hint.c_str();
   if (strcmp(lv_label_get_text(lbl_artist), a_new) != 0) lv_label_set_text(lbl_artist, a_new);
-  (void)app;   // nazwa urządzenia nie jest już pokazywana – u góry jest status połączenia
+  {   // nazwa urządzenia – tylko do ekranu głośności: "Spotify · Głośnik" -> "Głośnik"
+    const char *d = strstr(app, " · ");
+    cur_dev_label = d ? d + strlen(" · ") : "";
+  }
   const char *pp = pl ? LV_SYMBOL_PAUSE : LV_SYMBOL_PLAY;
   if (strcmp(lv_label_get_text(lbl_play), pp)) lv_label_set_text(lbl_play, pp);   // przerysuj tylko przy zmianie
 
@@ -1981,9 +1985,65 @@ void music_skip_end(int count) {
   }
 }
 
-// ---------------------------------------------------- pokrętło: pierścień głośności na całym ekranie
-static lv_obj_t *vol_arc = nullptr, *vol_arc_lbl;
+// ---------------------------------------------------- pokrętło: ekran głośności (czarne tło, pierścień, duża liczba)
+// Wygląd jak na stronie projektu: zasłania okładkę i przyciski, pokazuje tylko pierścień, procent i nazwę głośnika.
+static lv_obj_t *vol_ov = nullptr, *vol_arc, *vol_num, *vol_pct, *vol_cap;
 static uint32_t vol_arc_until = 0;
+static void vol_ov_hide() {
+  vol_arc_until = 0;
+  if (vol_ov) lv_obj_add_flag(vol_ov, LV_OBJ_FLAG_HIDDEN);
+}
+static void ev_vol_ov(lv_event_t *) { vol_ov_hide(); }   // dotknięcie zamyka ekran głośności od razu
+static void vol_ov_create() {
+  vol_ov = lv_obj_create(lv_layer_top());
+  lv_obj_remove_style_all(vol_ov);
+  lv_obj_set_size(vol_ov, LV_PCT(100), LV_PCT(100));
+  lv_obj_set_style_bg_color(vol_ov, lv_color_hex(0x000000), 0);
+  lv_obj_set_style_bg_opa(vol_ov, LV_OPA_COVER, 0);
+  lv_obj_clear_flag(vol_ov, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_add_flag(vol_ov, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(vol_ov, ev_vol_ov, LV_EVENT_CLICKED, NULL);
+
+  vol_arc = lv_arc_create(vol_ov);
+  lv_obj_set_size(vol_arc, 404, 404);
+  lv_obj_center(vol_arc);
+  lv_arc_set_rotation(vol_arc, 270);           // start u góry, pełne koło
+  lv_arc_set_bg_angles(vol_arc, 0, 360);
+  lv_arc_set_range(vol_arc, 0, 100);
+  lv_obj_remove_style(vol_arc, NULL, LV_PART_KNOB);
+  lv_obj_clear_flag(vol_arc, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_style_arc_width(vol_arc, 18, LV_PART_MAIN);
+  lv_obj_set_style_arc_width(vol_arc, 18, LV_PART_INDICATOR);
+  lv_obj_set_style_arc_color(vol_arc, lv_color_hex(0x2C2C2E), LV_PART_MAIN);
+  lv_obj_set_style_arc_color(vol_arc, lv_color_hex(COL_ACCENT), LV_PART_INDICATOR);
+  lv_obj_set_style_arc_rounded(vol_arc, true, LV_PART_INDICATOR);
+
+  // liczba (czcionka zegara 120 px) i "%" obok, wyrównane do dołu cyfr
+  lv_obj_t *row = lv_obj_create(vol_ov);
+  lv_obj_remove_style_all(row);
+  lv_obj_set_size(row, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_END);
+  lv_obj_set_style_pad_column(row, 4, 0);
+  lv_obj_align(row, LV_ALIGN_CENTER, 0, -14);
+  lv_obj_clear_flag(row, LV_OBJ_FLAG_CLICKABLE);
+  vol_num = lv_label_create(row);
+  lv_obj_set_style_text_font(vol_num, &font_clock, 0);
+  lv_obj_set_style_text_color(vol_num, lv_color_hex(COL_TEXT), 0);
+  vol_pct = lv_label_create(row);
+  lv_obj_set_style_text_font(vol_pct, &lv_font_montserrat_48, 0);
+  lv_obj_set_style_text_color(vol_pct, lv_color_hex(COL_TEXT), 0);
+  lv_obj_set_style_pad_bottom(vol_pct, 22, 0);
+  lv_label_set_text(vol_pct, "%");
+
+  vol_cap = lv_label_create(vol_ov);
+  lv_obj_set_style_text_font(vol_cap, &font_pl_22, 0);
+  lv_obj_set_style_text_color(vol_cap, lv_color_hex(0xA1A1A6), 0);
+  lv_obj_set_width(vol_cap, 280);
+  lv_obj_set_style_text_align(vol_cap, LV_TEXT_ALIGN_CENTER, 0);
+  lv_label_set_long_mode(vol_cap, LV_LABEL_LONG_DOT);
+  lv_obj_align(vol_cap, LV_ALIGN_CENTER, 0, 78);
+}
 void music_vol_step(int delta) {
   Lock l;
   if (!l.ok) return;
@@ -1996,41 +2056,17 @@ void music_vol_step(int delta) {
   char b[16];
   snprintf(b, sizeof(b), "vol:%d", cur_vol);
   spotify_cmd(b);
-  if (!vol_arc) {
-    vol_arc = lv_arc_create(lv_layer_top());
-    lv_obj_set_size(vol_arc, 452, 452);
-    lv_obj_center(vol_arc);
-    lv_arc_set_rotation(vol_arc, 135);
-    lv_arc_set_bg_angles(vol_arc, 0, 270);
-    lv_arc_set_range(vol_arc, 0, 100);
-    lv_obj_remove_style(vol_arc, NULL, LV_PART_KNOB);
-    lv_obj_clear_flag(vol_arc, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_style_arc_width(vol_arc, 16, LV_PART_MAIN);
-    lv_obj_set_style_arc_width(vol_arc, 16, LV_PART_INDICATOR);
-    lv_obj_set_style_arc_color(vol_arc, lv_color_hex(0x2C2C2E), LV_PART_MAIN);
-    lv_obj_set_style_arc_color(vol_arc, lv_color_hex(COL_ACCENT), LV_PART_INDICATOR);
-    lv_obj_set_style_arc_rounded(vol_arc, true, LV_PART_INDICATOR);
-    vol_arc_lbl = lv_label_create(vol_arc);
-    lv_obj_set_style_text_font(vol_arc_lbl, &lv_font_montserrat_48, 0);
-    lv_obj_set_style_text_color(vol_arc_lbl, lv_color_hex(COL_TEXT), 0);
-    lv_obj_set_style_bg_color(vol_arc_lbl, lv_color_hex(0x000000), 0);
-    lv_obj_set_style_bg_opa(vol_arc_lbl, LV_OPA_70, 0);
-    lv_obj_set_style_pad_all(vol_arc_lbl, 14, 0);
-    lv_obj_set_style_radius(vol_arc_lbl, 20, 0);
-    lv_obj_center(vol_arc_lbl);
-  }
+  if (!vol_ov) vol_ov_create();
   lv_arc_set_value(vol_arc, cur_vol);
-  snprintf(b, sizeof(b), "%d%%", cur_vol);
-  lv_label_set_text(vol_arc_lbl, b);
-  lv_obj_clear_flag(vol_arc, LV_OBJ_FLAG_HIDDEN);
-  lv_obj_move_foreground(vol_arc);
+  snprintf(b, sizeof(b), "%d", cur_vol);
+  lv_label_set_text(vol_num, b);
+  lv_label_set_text(vol_cap, cur_dev_label.length() ? cur_dev_label.c_str() : T("Głośność", "Volume"));
+  lv_obj_clear_flag(vol_ov, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_move_foreground(vol_ov);
   vol_arc_until = millis() + 1500;
 }
 static void vol_arc_tick() {
-  if (vol_arc_until && (int32_t)(millis() - vol_arc_until) >= 0) {
-    vol_arc_until = 0;
-    lv_obj_add_flag(vol_arc, LV_OBJ_FLAG_HIDDEN);
-  }
+  if (vol_arc_until && (int32_t)(millis() - vol_arc_until) >= 0) vol_ov_hide();
 }
 
 // ---------------------------------------------------- natychmiastowa zmiana utworu

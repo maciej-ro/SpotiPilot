@@ -7,13 +7,14 @@ No phone and no computer needed: it joins your Wi-Fi, logs in to Spotify and con
 
 **🌐 Website: [kill.ninja/SpotiPilot](https://kill.ninja/SpotiPilot/)** · [Download ZIP](https://github.com/maciej-ro/SpotiPilot/archive/refs/heads/main.zip) · [Firmware .bin](release/SpotifyPilot.bin)
 
-> Firmware **6.4** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
+> Firmware **6.6** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
 
 ---
 
 ## Features
 
 - **Now playing:** cover art, title, artist, progress and seek, with an optional background tinted to the cover color.
+- **Volume screen:** while you turn the remote, a full-screen ring shows the volume and the speaker name.
 - **Instant track change:** the remote knows the next 5 tracks in the queue and the previous 5 from history, and fetches their covers ahead of time. Skipping updates the screen immediately.
 - **The whole remote is a volume knob:** the gyroscope turns rotation in your hand into volume steps (configurable, 5% by default).
 - **Gestures:**
@@ -76,7 +77,7 @@ Full walkthrough: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
 ```
 firmware/SpotifyPilot/   Arduino sketch (open SpotifyPilot.ino)
 firmware/lv_conf.h       LVGL configuration used for the build
-release/                 Ready-to-flash binaries for 6.4 + SHA256SUMS.txt
+release/                 Ready-to-flash binaries for 6.6 + SHA256SUMS.txt
 tools/                   Windows scripts: flashing, publishing to GitHub
 website/                 Project website (HTML5, PL/EN, easy to add languages)
 docs/                    Documentation

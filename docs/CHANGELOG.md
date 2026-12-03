@@ -1,6 +1,11 @@
 # Changelog
 
-## 6.4 · December 2026 · current
+## 6.6 · December 2026 · current
+
+- **New volume screen**, matching the website demo: a black full-screen view with a large ring, the percentage in big digits and the speaker name, instead of a ring drawn over the cover.
+- A tap closes the volume view immediately.
+
+## 6.4 · December 2026
 
 - **Screen freezes fixed.** Covers are written to flash only after 3 s without touch, so flash erase no longer stalls the UI while you use the remote.
 - Covers of upcoming tracks are prefetched only while the remote is idle.

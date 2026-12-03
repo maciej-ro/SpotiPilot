@@ -1,6 +1,6 @@
 # SpotiPilot – User guide
 
-This guide covers firmware **6.4**. Names of screens and buttons are given as they appear in the English UI. The remote and its web panel can also be switched to Polish.
+This guide covers firmware **6.6**. Names of screens and buttons are given as they appear in the English UI. The remote and its web panel can also be switched to Polish.
 
 ## Contents
 
@@ -81,7 +81,7 @@ The remote talks to the official Spotify Web API through **your own Spotify app*
 
 These are set on the **Controls** tab.
 
-- **Dial:** turn the remote in your hand to change the volume. The volume moves by the *volume step* (5% by default) for every ~22° of rotation, and a ring on screen shows the level.
+- **Dial:** turn the remote in your hand to change the volume. The volume moves by the *volume step* (5% by default) for every ~22° of rotation. A full-screen volume view shows a ring, the percentage and the speaker name; it closes after 1.5 s or when you tap the screen.
 - **Shake:** next track.
 - **Double tap on the case:** play/pause.
 - **Lifting wakes the screen.** This one is on the **Standby** tab.

@@ -33,7 +33,7 @@ window.SP_I18N = {
       "nav.download": "Pobierz",
       "nav.help": "Pomoc",
       // ---- hero
-      "hero.version_6_4_december": "<i></i>Wersja 6.4 · grudzień 2026",
+      "hero.version_6_4_december": "<i></i>Wersja 6.6 · grudzień 2026",
       "hero.your_music_one_hand": "Twoja muzyka.<br/><em>W jednej dłoni.</em>",
       "hero.spotipilot_standalone_spotify_connect": "SpotiPilot to samodzielny pilot do Spotify Connect na płytce z ekranem AMOLED 2,16\". Nie potrzebuje telefonu: sam łączy się z Wi-Fi i ze Spotify, pokazuje okładki, steruje każdym głośnikiem w domu, a głośność zmieniasz obrotem pilota w dłoni.",
       "hero.setup_guide": "Instrukcja uruchomienia →",
@@ -260,6 +260,9 @@ window.SP_I18N = {
       "versions.what_changed": "Co się zmieniało",
       "versions.project_started_as_voice": "Projekt zaczynał jako asystent głosowy. Z czasem stał się pełnym pilotem Spotify.",
       "versions.december_2026_current": "grudzień 2026 · aktualna",
+      "versions.v66_volume_screen": "Nowy ekran głośności jak na demie: czarne tło, duży pierścień, liczba procent i nazwa głośnika zamiast okładki w tle",
+      "versions.v66_tap_closes": "Dotknięcie ekranu od razu zamyka widok głośności",
+      "versions.v64_smooth": "płynny ekran",
       "versions.no_more_brief_screen": "Koniec chwilowych przycięć ekranu: okładki zapisują się do pamięci flash dopiero po 3 s bez dotyku",
       "versions.covers_upcoming_tracks_are": "Pobieranie okładek kolejnych utworów rusza tylko, gdy nie używasz pilota",
       "versions.screen_frame_measurement_shows": "Pomiar „Klatka ekranu” pokazuje maksimum z ostatniej minuty i pomija start",
@@ -319,7 +322,7 @@ window.SP_I18N = {
       "help.remote_froze_restarted": "Pilot się zawiesił albo zrestartował",
       "help.log_tab_has_event": "W zakładce Dziennik jest historia zdarzeń, a w zakładce Aktualizacja raport awarii z ostatnim powodem restartu. Wyślij go autorowi razem z numerem wersji.",
       // ---- footer
-      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · wersja 6.4",
+      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · wersja 6.6",
       "footer.independent_project_not_affiliated": "Projekt niezależny, niezwiązany ze Spotify AB. „Spotify” jest znakiem towarowym Spotify AB.",
       // ---- js
       "js.paused": "Pauza",
@@ -354,7 +357,7 @@ window.SP_I18N = {
       "nav.download": "Download",
       "nav.help": "Help",
       // ---- hero
-      "hero.version_6_4_december": "<i></i>Version 6.4 · December 2026",
+      "hero.version_6_4_december": "<i></i>Version 6.6 · December 2026",
       "hero.your_music_one_hand": "Your music.<br/><em>In one hand.</em>",
       "hero.spotipilot_standalone_spotify_connect": "SpotiPilot is a standalone Spotify Connect remote built on a board with a 2.16\" AMOLED screen. No phone needed: it connects to Wi-Fi and Spotify on its own, shows album covers, controls every speaker in your home, and you change the volume by turning the remote in your hand.",
       "hero.setup_guide": "Setup guide →",
@@ -581,6 +584,9 @@ window.SP_I18N = {
       "versions.what_changed": "What changed",
       "versions.project_started_as_voice": "The project started as a voice assistant. Over time it became a full Spotify remote.",
       "versions.december_2026_current": "December 2026 · current",
+      "versions.v66_volume_screen": "New volume screen like the demo: black background, a large ring, the percentage and the speaker name instead of the cover behind",
+      "versions.v66_tap_closes": "A tap closes the volume view right away",
+      "versions.v64_smooth": "smooth screen",
       "versions.no_more_brief_screen": "No more brief screen freezes: covers are written to flash only after 3 s without touch",
       "versions.covers_upcoming_tracks_are": "Covers of upcoming tracks are fetched only while you are not using the remote",
       "versions.screen_frame_measurement_shows": "The “Screen frame” measurement shows the maximum from the last minute and skips startup",
@@ -640,7 +646,7 @@ window.SP_I18N = {
       "help.remote_froze_restarted": "The remote froze or restarted",
       "help.log_tab_has_event": "The Log tab has the event history and the Update tab has a crash report with the last restart reason. Send it to the author together with the version number.",
       // ---- footer
-      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · version 6.4",
+      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · version 6.6",
       "footer.independent_project_not_affiliated": "An independent project, not affiliated with Spotify AB. “Spotify” is a trademark of Spotify AB.",
       // ---- js
       "js.paused": "Paused",
