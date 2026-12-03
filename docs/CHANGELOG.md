@@ -1,0 +1,41 @@
+# Changelog
+
+## 6.4 · December 2026 · current
+
+- **Screen freezes fixed.** Covers are written to flash only after 3 s without touch, so flash erase no longer stalls the UI while you use the remote.
+- Covers of upcoming tracks are prefetched only while the remote is idle.
+- **Screen frame** statistics now show the maximum over the last minute and ignore startup.
+
+## 6.3 · performance
+
+- Whole-code speed review, built with `-O2`.
+- Double display buffer and faster touch polling.
+- Frame-time measurement in **About** and in the web panel.
+
+## 6.x · instant switching
+
+- The next 5 tracks from the queue and the previous 5 from history are known in advance, and their covers are prefetched.
+- 5 MB cover cache (105 covers), with covers downloaded over plain HTTP.
+- Fast start: remembered Wi-Fi channel and access point, and a stored Spotify access token.
+- Adjustable volume step for the dial.
+- Start screen “SpotiPilot by Maciej Rogacki”.
+
+## 5.x · gestures and library
+
+- Volume dial: turn the remote in your hand, with a volume ring on screen.
+- Double-tap the cover to like, with a heart animation.
+- “Add to playlist” and “Often skipped”.
+- Polish and English UI, desktop layout of the web panel, **Menu → About**.
+
+## 4.x · web panel and reliability
+
+- Tabbed web panel and OTA update.
+- Several Wi-Fi networks, roaming to a stronger access point, compatibility mode (no Wi-Fi 6).
+- BOOT button actions. The QR code moved to the menu.
+- Alarm, night mode, clock with weather, sleep timer, event log.
+
+## 3.x and earlier · beginnings
+
+- The project grew from a voice-assistant prototype into a Spotify Connect remote.
+- Now-playing screen with cover art, playlists, device picker.
+- Cable flashing script.

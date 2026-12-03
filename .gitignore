@@ -1,0 +1,7 @@
+build/
+*.elf
+*.map
+.venv/
+tools/.venv/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title data-i18n="meta.spotipilot_spotify_connect_remote">SpotiPilot – pilot Spotify Connect na ESP32-C6</title>
+<meta content='SpotiPilot – samodzielny pilot Spotify Connect z ekranem AMOLED 2,16" na płytce Waveshare ESP32-C6. Autor: Maciej Rogacki.' data-i18n-attr="content:meta.spotipilot_standalone_spotify_connect" name="description"/>
+<meta content="#0f0f10" name="theme-color"/>
+<link href="assets/logo.svg" rel="icon" type="image/svg+xml"/>
+<link href="assets/style.css" rel="stylesheet"/>
+
+
+</head>
+<body>
+<nav class="nav">
+<div class="wrap">
+<a class="brand" href="#top"><img alt="" height="30" src="assets/logo.svg" width="30"/><span>Spoti<b>Pilot</b></span></a>
+<button aria-label="Menu" class="burger">☰</button>
+<ul>
+<li><a data-i18n="nav.features" href="#funkcje">Funkcje</a></li>
+<li><a data-i18n="nav.controls" href="#sterowanie">Sterowanie</a></li>
+<li><a data-i18n="nav.guide" href="#instrukcja">Instrukcja</a></li>
+<li><a data-i18n="nav.web_panel" href="#panel">Panel WWW</a></li>
+<li><a data-i18n="nav.tech" href="#technika">Technika</a></li>
+<li><a data-i18n="nav.versions" href="#wersje">Wersje</a></li>
+<li><a data-i18n="nav.download" href="#pobierz">Pobierz</a></li>
+<li><a data-i18n="nav.help" href="#faq">Pomoc</a></li>
+<li><a class="ghl" data-gh="repo" href="#" rel="noopener" target="_blank" title="GitHub"><svg aria-hidden="true" height="18" viewBox="0 0 16 16" width="18"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" fill="currentColor"></path></svg><span>GitHub</span></a></li>
+
+<li><a class="cta" href="#instrukcja">Start</a></li>
+</ul>
+</div>
+</nav>
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+<div class="wrap">
+<div>
+<span class="pill" data-i18n="hero.version_6_4_december"><i></i>Wersja 6.4 · grudzień 2026</span>
+<h1 data-i18n="hero.your_music_one_hand">Twoja muzyka.<br/><em>W jednej dłoni.</em></h1>
+<p class="lead" data-i18n="hero.spotipilot_standalone_spotify_connect">SpotiPilot to samodzielny pilot do Spotify Connect na płytce z ekranem AMOLED 2,16". Nie potrzebuje telefonu: sam łączy się z Wi-Fi i ze Spotify, pokazuje okładki, steruje każdym głośnikiem w domu, a głośność zmieniasz obrotem pilota w dłoni.</p>
+<div class="btns">
+<a class="btn" data-i18n="hero.setup_guide" href="#instrukcja">Instrukcja uruchomienia →</a>
+<a class="btn gray" data-i18n="hero.what_does" href="#funkcje">Co potrafi</a>
+</div>
+<div class="stats">
+<div><b data-i18n="hero.40_fps">~40 kl./s</b><span data-i18n="hero.smooth_interface">płynny interfejs</span></div>
+<div><b>105</b><span data-i18n="hero.covers_memory">okładek w pamięci</span></div>
+<div><b>5 + 5</b><span data-i18n="hero.tracks_ahead_back">utworów do przodu i wstecz</span></div>
+<div><b>PL / EN</b><span data-i18n="hero.two_languages">dwa języki</span></div>
+</div>
+</div>
+<div class="device float" id="device">
+<div class="glow"></div>
+<svg aria-label="Pilot SpotiPilot – ekran odtwarzania" data-i18n-attr="aria-label:hero.spotipilot_remote_playback_screen" font-family="system-ui,Segoe UI,Roboto,sans-serif" role="img" viewBox="0 0 440 470" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="case" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fbfbf9"></stop><stop offset=".55" stop-color="#e9e9e5"></stop><stop offset="1" stop-color="#cfcfca"></stop></linearGradient>
+<linearGradient id="btnG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"></stop><stop offset="1" stop-color="#d6d6d1"></stop></linearGradient>
+<linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#1a1a1a"></stop><stop offset=".4" stop-color="#050505"></stop><stop offset="1" stop-color="#000"></stop></linearGradient>
+<linearGradient id="art1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e8e8e8"></stop><stop offset=".5" stop-color="#6e6e73"></stop><stop offset="1" stop-color="#111"></stop></linearGradient>
+<linearGradient id="art2" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#F5C542"></stop><stop offset=".6" stop-color="#c0392b"></stop><stop offset="1" stop-color="#3a0d0d"></stop></linearGradient>
+<linearGradient id="hl" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".09"></stop><stop offset=".35" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+<clipPath id="scr"><rect height="338" rx="40" width="328" x="56" y="76"></rect></clipPath>
+</defs>
+<!-- przyciski na górnej krawędzi (BOOT · KEY · PWR) -->
+<g class="hwbtn">
+<rect data-b="boot" fill="url(#btnG)" height="22" rx="10" stroke="#c9c9c4" width="56" x="112" y="28"></rect>
+<rect data-b="key" fill="url(#btnG)" height="22" rx="10" stroke="#c9c9c4" width="56" x="192" y="28"></rect>
+<rect data-b="pwr" fill="url(#btnG)" height="22" rx="10" stroke="#c9c9c4" width="56" x="272" y="28"></rect>
+</g>
+<g fill="#8e8e93" font-size="10.5" font-weight="700" letter-spacing="1" text-anchor="middle">
+<text x="140" y="18">BOOT</text><text x="220" y="18">KEY</text><text x="300" y="18">PWR</text>
+</g>
+<!-- biała obudowa -->
+<rect fill="url(#case)" height="414" rx="78" width="404" x="18" y="40"></rect>
+<rect fill="none" height="412" rx="77" stroke="#fff" stroke-opacity=".8" stroke-width="2" width="402" x="19" y="41"></rect>
+<!-- czarna szyba -->
+<rect fill="url(#glass)" height="374" rx="60" width="364" x="38" y="60"></rect>
+<g clip-path="url(#scr)">
+<rect class="sbg" fill="#000" height="338" width="328" x="56" y="76"></rect>
+<!-- 1: odtwarzanie (jak na urządzeniu) -->
+<g class="screen-demo" data-s="play">
+<!-- pasek stanu -->
+<g fill="#fff"><rect height="4" rx="1" width="3" x="80" y="99"></rect><rect height="6" rx="1" width="3" x="85" y="97"></rect><rect height="8" rx="1" width="3" x="90" y="95"></rect><rect height="10" opacity=".45" rx="1" width="3" x="95" y="93"></rect></g>
+<text class="sstat" data-i18n="hero.connected" fill="#1DB954" font-size="14.5" font-weight="600" text-anchor="middle" x="220" y="104">Połączono</text>
+<rect fill="none" height="10" rx="2.5" stroke="#fff" stroke-width="1.5" width="19" x="318" y="94"></rect><rect fill="#fff" height="5" rx="1" width="13" x="320.5" y="96.5"></rect><rect fill="#fff" height="4" rx="1" width="2" x="338" y="97"></rect>
+<text fill="#fff" font-size="12.5" font-weight="700" x="344" y="104">92%</text>
+<!-- okładka + przyciski boczne -->
+<g class="coverg">
+<rect class="sart" fill="url(#art1)" height="100" rx="4" width="100" x="170" y="116"></rect>
+<g class="sart-motif" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"><path d="M196 205c4-30 14-52 26-60 10-7 22 2 20 16-2 12-14 16-18 30"></path><circle cx="236" cy="140" r="9"></circle></g>
+</g>
+<g class="menub"><circle cx="112" cy="166" fill="#163d25" r="22"></circle>
+<g fill="#1DB954"><rect height="5.5" rx="1.2" width="9" x="101" y="156"></rect><rect height="5.5" rx="1.2" width="10" x="113" y="156"></rect><rect height="5.5" rx="1.2" width="9" x="101" y="163.5"></rect><rect height="5.5" rx="1.2" width="10" x="113" y="163.5"></rect><rect height="5.5" rx="1.2" width="9" x="101" y="171"></rect><rect height="5.5" rx="1.2" width="10" x="113" y="171"></rect></g></g>
+<circle class="likebg" cx="328" cy="166" fill="#2c2c2e" r="22"></circle>
+<path class="likeic" d="M328 176c-9-6-13-10-13-15a6 6 0 0 1 13-2 6 6 0 0 1 13 2c0 5-4 9-13 15z" fill="#d0d0d0"></path>
+<!-- tytuł -->
+<g class="txtg">
+<text class="stitle" data-i18n="hero.night_drive" fill="#fff" font-size="21" font-weight="800" text-anchor="middle" x="220" y="245">Nocna jazda</text>
+<text class="sartist" data-i18n="hero.sample_band" fill="#e8e8e8" font-size="15" font-weight="600" text-anchor="middle" x="220" y="267">Zespół Przykładowy</text>
+</g>
+<!-- postęp -->
+<text class="selap" fill="#fff" font-size="13.5" font-weight="600" x="78" y="296">2:09</text>
+<rect fill="#3a3a3c" height="5" rx="2.5" width="184" x="114" y="288"></rect>
+<rect class="sprog" fill="#fff" height="5" rx="2.5" width="140" x="114" y="288"></rect>
+<text fill="#fff" font-size="13.5" font-weight="600" text-anchor="end" x="362" y="296">2:55</text>
+<!-- sterowanie -->
+<circle class="bprev" cx="128" cy="350" fill="#2c2c2e" r="31"></circle><g fill="#fff"><rect height="24" rx="1.5" width="4.5" x="114" y="338"></rect><path d="M141 338v24l-19-12z"></path></g>
+<circle class="bplay" cx="220" cy="350" fill="#1DB954" r="43"></circle>
+<g class="ipause" fill="#eafff1"><rect height="32" rx="3" width="9" x="206" y="334"></rect><rect height="32" rx="3" width="9" x="225" y="334"></rect></g>
+<path class="iplay" d="M210 332v36l30-18z" fill="#eafff1" opacity="0"></path>
+<circle class="bnext" cx="312" cy="350" fill="#2c2c2e" r="31"></circle><g fill="#fff"><rect height="24" rx="1.5" width="4.5" x="321.5" y="338"></rect><path d="M299 338v24l19-12z"></path></g>
+<!-- serce po podwójnym stuknięciu -->
+<path class="heart" d="M220 200c-26-17-38-29-38-43a19 19 0 0 1 38-6 19 19 0 0 1 38 6c0 14-12 26-38 43z" fill="#1DB954" opacity="0"></path>
+</g>
+<!-- 2: głośność obrotem -->
+<g class="screen-demo" data-s="vol" style="opacity:0">
+<circle cx="220" cy="245" fill="none" r="132" stroke="#2c2c2e" stroke-width="12"></circle>
+<circle class="varc" cx="220" cy="245" fill="none" r="132" stroke="#1DB954" stroke-dasharray="829" stroke-dashoffset="315" stroke-linecap="round" stroke-width="12" transform="rotate(-90 220 245)"></circle>
+<text class="vnum" fill="#fff" font-size="60" font-weight="800" text-anchor="middle" x="220" y="258">62%</text>
+<text data-i18n="hero.turn_remote_your_hand" fill="#a1a1a6" font-size="14" text-anchor="middle" x="220" y="290">obróć pilota w dłoni</text>
+</g>
+<!-- 3: zegar + pogoda -->
+<g class="screen-demo" data-s="clock" style="opacity:0">
+<text class="ctime" fill="#fff" font-size="96" font-weight="200" letter-spacing="-3" text-anchor="middle" x="220" y="232">21:47</text>
+<text data-i18n="hero.wednesday_december_2" fill="#a1a1a6" font-size="16" text-anchor="middle" x="220" y="268">środa, 2 grudnia</text>
+<circle cx="166" cy="310" fill="#F5C542" opacity=".9" r="11"></circle><ellipse cx="180" cy="318" fill="#d0d0d0" rx="17" ry="9"></ellipse>
+<text fill="#fff" font-size="20" font-weight="600" x="206" y="324">−2°</text>
+<text data-i18n="hero.cloudy" fill="#a1a1a6" font-size="14" x="244" y="323">pochmurno</text>
+<text data-i18n="hero.night_drive_sample_band" fill="#6e6e73" font-size="12.5" text-anchor="middle" x="220" y="380">♪ Nocna jazda – Zespół Przykładowy</text>
+</g>
+<!-- 4: menu (jak na urządzeniu) -->
+<g class="screen-demo" data-s="menu" font-size="15" font-weight="700" style="opacity:0">
+<circle cx="100" cy="106" fill="#2c2c2e" r="20"></circle><path d="M104 97l-9 9 9 9" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"></path>
+<text fill="#fff" font-size="16" x="132" y="112">Menu</text>
+<g class="mrows">
+<rect fill="#1f8a3a" height="40" rx="9" width="290" x="80" y="134"></rect><text data-i18n="hero.album_night_city" fill="#fff" x="94" y="159">Album: Nocne miasto</text>
+<rect fill="#1f8a3a" height="40" rx="9" width="290" x="80" y="180"></rect><text data-i18n="hero.artist_sample_band" fill="#fff" x="94" y="205">Wykonawca: Zespół Przykładowy</text>
+<rect fill="#1f8a3a" height="40" rx="9" width="290" x="80" y="226"></rect><text data-i18n="hero.add_playlist" fill="#fff" x="94" y="251">Dodaj do playlisty</text>
+<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="272"></rect><text data-i18n="hero.playlists" fill="#fff" x="84" y="297">Playlisty</text>
+<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="318"></rect><text data-i18n="hero.recently_played" fill="#fff" x="84" y="343">Ostatnio słuchane</text>
+<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="364"></rect><text data-i18n="hero.liked_songs" fill="#fff" x="84" y="389">Polubione utwory</text>
+<rect fill="#3a3d42" height="40" rx="9" width="300" x="70" y="410"></rect><text data-i18n="hero.queue" fill="#fff" x="84" y="435">Kolejka</text>
+</g>
+</g>
+<!-- komunikat -->
+<g class="toast" style="opacity:0">
+<rect fill="#1c1c1e" height="30" rx="15" stroke="#3a3a3c" width="200" x="120" y="86"></rect>
+<text class="ttext" data-i18n="hero.next" fill="#fff" font-size="13.5" font-weight="600" text-anchor="middle" x="220" y="106">Następny »</text>
+</g>
+<!-- palec -->
+<circle class="finger" cx="220" cy="166" fill="#fff" fill-opacity=".28" opacity="0" r="22" stroke="#fff" stroke-opacity=".7" stroke-width="2"></circle>
+</g>
+<!-- odblask szyby -->
+<rect fill="url(#hl)" height="374" pointer-events="none" rx="60" width="364" x="38" y="60"></rect>
+</svg>
+</div>
+</div>
+</header>
+<!-- ============ FUNKCJE ============ -->
+<section id="funkcje">
+<div class="wrap">
+<div class="sh reveal">
+<span class="kick" data-i18n="features.features">Funkcje</span>
+<h2 data-i18n="features.everything_you_need_from">Wszystko, czego potrzebujesz od pilota. I trochę więcej.</h2>
+<p data-i18n="features.spotipilot_not_another_speaker">SpotiPilot nie jest kolejnym głośnikiem. Steruje odtwarzaniem na dowolnym urządzeniu Spotify Connect: w telefonie, komputerze, telewizorze czy głośniku sieciowym.</p>
+</div>
+<div class="grid g3">
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M10 8l6 4-6 4z"></path></svg></div><h3 data-i18n="features.now_playing_with_cover">Odtwarzanie z okładką</h3><p data-i18n="features.title_artist_progress_bar">Tytuł, wykonawca, pasek postępu i okładka albumu. Tło ekranu może przyjmować kolor okładki.</p><span class="tag g">AMOLED 2,16"</span></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></div><h3 data-i18n="features.instant_track_change">Natychmiastowa zmiana utworu</h3><p data-i18n="features.remote_knows_next_5">Pilot zna 5 kolejnych utworów z kolejki i 5 poprzednich z historii, a ich okładki pobiera zawczasu. Po przełączeniu ekran zmienia się od razu.</p><span class="tag g" data-i18n="features.no_waiting">bez czekania</span></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg></div><h3 data-i18n="features.whole_remote_knob">Pokrętło z obudowy</h3><p data-i18n="features.gyroscope_turns_remote_into">Żyroskop zamienia pilota w pokrętło: obracasz go w dłoni, a głośność rośnie lub maleje. Krok ustawiasz w panelu (domyślnie 5%).</p><span class="tag" data-i18n="features.qmi8658_gyroscope">żyroskop QMI8658</span></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"></path></svg></div><h3 data-i18n="features.like_with_one_gesture">Polubienia jednym gestem</h3><p data-i18n="features.double_tap_cover_add">Podwójne stuknięcie w okładkę dodaje utwór do polubionych, a na ekranie pojawia się animowane serce.</p></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg></div><h3 data-i18n="features.playlists_queue_history">Playlisty, kolejka, historia</h3><p data-i18n="features.browse_playlists_liked_songs">Przeglądanie playlist i polubionych utworów, ostatnio słuchane, kolejka, dodawanie do kolejki i do własnych playlist.</p></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><rect height="12" rx="2" width="18" x="3" y="5"></rect><path d="M8 21h8"></path></svg></div><h3 data-i18n="features.device_picker">Wybór urządzenia</h3><p data-i18n="features.move_playback_between_speaker">Przełączanie odtwarzania między głośnikiem, telefonem, komputerem i telewizorem, z ikonami typów urządzeń.</p></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2M5 3L2 6M19 3l3 3"></path></svg></div><h3 data-i18n="features.music_alarm">Budzik z muzyką</h3><p data-i18n="features.chosen_days_time_playlist">Wybrane dni i godzina, playlista, łagodne narastanie głośności i drzemka 9 minut. Po 30 minutach budzik kończy się sam.</p></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M17 18a5 5 0 0 0-10 0"></path><path d="M12 2v3M4.2 6.2l2 2M2 14h3M19 14h3M17.8 8.2l2-2"></path></svg></div><h3 data-i18n="features.clock_with_weather">Zegar z pogodą</h3><p data-i18n="features.instead_black_screen_remote">Zamiast czarnego ekranu pilot może pokazywać zegar z temperaturą i pogodą (Open-Meteo), także w trakcie odtwarzania, z tytułem utworu.</p></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></div><h3 data-i18n="features.night_mode">Tryb nocny</h3><p data-i18n="features.during_chosen_hours_screen">W wybranych godzinach ekran jest ciemniejszy, a zegar czerwonawy, żeby nie raził w sypialni.</p></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3v18M18 3v18M6 12h12"></path></svg></div><h3 data-i18n="features.sleep_timer">Wyłącznik czasowy</h3><p data-i18n="features.pause_after_15_30">Pauza po 15, 30, 45, 60 lub 90 minutach. Przydaje się przy zasypianiu przy muzyce.</p></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M9 4h11v11"></path></svg></div><h3 data-i18n="features.often_skipped">Często pomijane</h3><p data-i18n="features.remote_remembers_playlist_tracks">Pilot zapamiętuje utwory z playlist pomijane w pierwszych 30 s. Jednym dotknięciem usuniesz je z playlisty.</p></div>
+<div class="card feat reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg></div><h3 data-i18n="features.battery_standby">Bateria i czuwanie</h3><p data-i18n="features.dimming_screen_off_wi">Przyciemnianie, wygaszanie, uśpienie Wi-Fi przy zgaszonym ekranie i głęboki sen. Podniesienie pilota budzi ekran.</p><span class="tag">AXP2101</span></div>
+</div>
+</div>
+</section>
+<!-- ============ STEROWANIE (interaktywne) ============ -->
+<section id="sterowanie">
+<div class="wrap">
+<div class="sh reveal">
+<span class="kick" data-i18n="controls.controls">Sterowanie</span>
+<h2 data-i18n="controls.gestures_that_become_habit">Gesty, które wchodzą w nawyk po minucie</h2>
+<p data-i18n="controls.click_gesture_remote_next">Kliknij gest, a pilot obok pokaże, co się stanie.</p>
+</div>
+<div class="gest">
+<div class="gl" id="gestList">
+<button class="gb on" data-g="play"><span class="gi">▶</span><div><b data-i18n="controls.tap_button">Dotknij przycisku</b><span data-i18n="controls.play_pause_previous_next">Odtwórz / pauza, poprzedni, następny</span></div></button>
+<button class="gb" data-g="next"><span class="gi">⇠</span><div><b data-i18n="controls.swipe_left_right">Przesuń w lewo / w prawo</b><span data-i18n="controls.next_previous_track">Następny / poprzedni utwór</span></div></button>
+<button class="gb" data-g="vol"><span class="gi">↻</span><div><b data-i18n="controls.turn_remote_your_hand">Obróć pilota w dłoni</b><span data-i18n="controls.volume_up_down_ring">Głośność w górę / w dół (pierścień na ekranie)</span></div></button>
+<button class="gb" data-g="like"><span class="gi">♥</span><div><b data-i18n="controls.heart_double_tap_cover">Serce albo dwa razy okładka</b><span data-i18n="controls.add_liked_songs_with">Dodaj do polubionych – z animacją serca</span></div></button>
+<button class="gb" data-g="menu"><span class="gi">☰</span><div><b data-i18n="controls.green_menu_button">Zielony przycisk menu</b><span data-i18n="controls.album_artist_current_track">Album i wykonawca bieżącego utworu, playlisty, kolejka…</span></div></button>
+<button class="gb" data-g="hw"><span class="gi">⏏</span><div><b data-i18n="controls.buttons_top">Przyciski na górze</b><span data-i18n="controls.boot_key_pwr_actions">BOOT · KEY · PWR – akcje ustawiasz w panelu</span></div></button>
+<button class="gb" data-g="clock"><span class="gi">◷</span><div><b data-i18n="controls.put_remote_down">Odłóż pilota</b><span data-i18n="controls.clock_with_weather_instead">Zegar z pogodą zamiast czarnego ekranu</span></div></button>
+</div>
+<div id="devSlot"></div>
+</div>
+<div class="card reveal" style="margin-top:28px">
+<h3 data-i18n="controls.physical_buttons">Przyciski fizyczne</h3>
+<p data-i18n="controls.you_can_assign_action" style="color:var(--dim);margin:0 0 14px">Każdemu przyciskowi (krótko i długo) przypiszesz akcję w panelu WWW, w zakładce <b>Sterowanie</b>.</p>
+<div class="tw"><table>
+<tr><th data-i18n="controls.button">Przycisk</th><th data-i18n="controls.where">Gdzie</th><th data-i18n="controls.example_assignment">Przykładowe przypisanie</th></tr>
+<tr><td>BOOT</td><td data-i18n="controls.top_edge_left">górna krawędź, lewy</td><td data-i18n="controls.short_play_pause_long">krótko: play/pauza · długo: zmiana sieci Wi-Fi</td></tr>
+<tr><td>KEY</td><td data-i18n="controls.top_edge_middle">górna krawędź, środkowy</td><td data-i18n="controls.short_next_track_long">krótko: następny utwór · długo: polub</td></tr>
+<tr><td>PWR</td><td data-i18n="controls.top_edge_right">górna krawędź, prawy</td><td data-i18n="controls.short_screen_off_long">krótko: wygaś / obudź ekran · długie przytrzymanie wyłącza pilota</td></tr>
+</table></div>
+<h3 data-i18n="controls.motion_gestures" style="margin-top:22px">Gesty ruchem</h3>
+<ul style="color:var(--dim);margin:0;padding-left:18px">
+<li data-i18n="controls.shake_next_track">Potrząśnięcie: następny utwór</li>
+<li data-i18n="controls.double_tap_case_play">Podwójne stuknięcie w obudowę: play/pauza</li>
+<li data-i18n="controls.pick_remote_up_wakes">Podniesienie pilota: budzi ekran</li>
+<li data-i18n="controls.automatic_screen_rotation_after">Automatyczny obrót ekranu (po kalibracji)</li>
+</ul>
+</div>
+</div>
+</section>
+<!-- ============ INSTRUKCJA ============ -->
+<section id="instrukcja">
+<div class="wrap">
+<div class="sh reveal">
+<span class="kick" data-i18n="guide.user_guide">Instrukcja obsługi</span>
+<h2 data-i18n="guide.from_box_music_few">Od pudełka do muzyki w kilka minut</h2>
+<p data-i18n="guide.all_you_need_board">Wystarczą: płytka, sieć Wi-Fi 2,4 GHz, konto Spotify i telefon albo komputer z przeglądarką.</p>
+</div>
+<div class="tabs" id="itabs">
+<button class="on" data-i18n="guide.first_start" data-p="p1">Pierwsze uruchomienie</button>
+<button data-i18n="guide.spotify_login" data-p="p2">Logowanie do Spotify</button>
+<button data-i18n="guide.everyday_use" data-p="p3">Codzienne używanie</button>
+<button data-i18n="guide.update" data-p="p4">Aktualizacja</button>
+<button data-i18n="guide.flashing_by_cable" data-p="p5">Wgrywanie kablem</button>
+</div>
+<div class="pane on" id="p1"><div class="steps">
+<div class="card step"><h3 data-i18n="guide.turn_remote">Włącz pilota</h3><p data-i18n="guide.plug_usb_c_briefly">Podłącz USB-C albo krótko naciśnij <kbd>PWR</kbd>. Pojawi się ekran startowy <b>SpotiPilot by Maciej Rogacki</b> z paskiem postępu.</p></div>
+<div class="card step"><h3 data-i18n="guide.connect_your_phone_remote">Połącz telefon z siecią pilota</h3><p data-i18n="guide.first_start_remote_creates">Przy pierwszym uruchomieniu pilot tworzy własną sieć Wi-Fi i pokazuje kod QR. Zeskanuj go telefonem albo połącz się ręcznie z siecią widoczną na ekranie.</p></div>
+<div class="card step"><h3 data-i18n="guide.choose_your_network">Wybierz swoją sieć</h3><p data-i18n="guide.setup_page_pick_your">Na stronie konfiguracji wybierz domową sieć <b>2,4 GHz</b>, wpisz hasło i zapisz. Pilot uruchomi się ponownie i połączy z siecią.</p><ul><li data-i18n="guide.you_can_save_several">Możesz zapisać kilka sieci. Pilot wybierze najsilniejszą i przełączy się na lepszy punkt dostępu, gdy sygnał osłabnie.</li><li data-i18n="guide.later_starts_are_fast">Kolejne starty są szybkie, bo pilot pamięta kanał i punkt dostępu.</li></ul></div>
+<div class="card step"><h3 data-i18n="guide.open_web_panel">Otwórz panel WWW</h3><p data-i18n="guide.type_ip_address_shown">Wpisz w przeglądarce adres IP pokazany na ekranie (jest też w <b>Menu → Informacje</b>). Tam dokończysz konfigurację.</p></div>
+</div></div>
+<div class="pane" id="p2"><div class="steps">
+<div class="card step"><h3 data-i18n="guide.create_spotify_app">Utwórz aplikację Spotify</h3><p data-i18n="guide.at_developer_spotify_com">Na <a href="https://developer.spotify.com/dashboard" rel="noopener" target="_blank">developer.spotify.com/dashboard</a> utwórz aplikację (Web API) z Redirect URI <code>http://127.0.0.1:8888/callback</code>. Skopiuj <code>Client ID</code> i <code>Client secret</code>.</p></div>
+<div class="card step"><h3 data-i18n="guide.paste_them_into_panel">Wklej dane w panelu</h3><p data-i18n="guide.spotify_tab_step_1">Zakładka <b>Spotify</b>, krok „1. Aplikacja Spotify”: wklej dane i zapisz.</p></div>
+<div class="card step"><h3 data-i18n="guide.log">Zaloguj się</h3><p data-i18n="guide.click_log_spotify_spotify">Kliknij <b>Zaloguj w Spotify</b>. Spotify otworzy się w nowej karcie. Zaloguj się i kliknij „Zgadzam się”. Pojawi się strona z błędem <code>127.0.0.1</code> i to jest normalne. Skopiuj cały adres z paska przeglądarki i wklej go w panelu. Panel pokaże: <i>„Gotowe! Pilot jest połączony ze Spotify.”</i></p><ul><li data-i18n="guide.if_you_host_your">Jeśli masz własną stronę pośrednią, wpisz ją w panelu. Wtedy po zalogowaniu wrócisz do panelu automatycznie i możesz też zalogować się kodem QR z ekranu pilota.</li></ul></div>
+<div class="card step"><h3 data-i18n="guide.start_music">Włącz muzykę</h3><p data-i18n="guide.start_playback_any_device">Uruchom odtwarzanie na dowolnym urządzeniu. Pilot je wykryje i od tej chwili możesz sterować z ręki.</p></div>
+<p class="note" data-i18n="guide.controlling_playback_through_web">Sterowanie odtwarzaniem przez Web API wymaga konta <b>Spotify Premium</b>. Hasła do Spotify nie wpisujesz w pilocie, bo logowanie odbywa się na stronie Spotify.</p>
+</div></div>
+<div class="pane" id="p3"><div class="grid g2">
+<div class="card"><h3 data-i18n="guide.main_screen">Ekran główny</h3><ul style="color:var(--dim);padding-left:18px;margin:0">
+<li data-i18n="guide.buttons_previous_play_pause">Przyciski: poprzedni, play/pauza, następny</li>
+<li data-i18n="guide.swipe_left_right_next">Przesunięcie w lewo/prawo: następny/poprzedni</li>
+<li data-i18n="guide.swipe_up_down_volume">Przesunięcie w górę/dół: głośność ±10%</li>
+<li data-i18n="guide.tap_cover_shortcuts_pinned">Stuknięcie w okładkę: skróty do przypiętych playlist (do 4)</li>
+<li data-i18n="guide.double_tap_like">Podwójne stuknięcie: polub</li></ul></div>
+<div class="card"><h3>Menu</h3><ul style="color:var(--dim);padding-left:18px;margin:0">
+<li data-i18n="guide.playlists_hold_pin_shortcuts"><b>Playlisty</b>: przytrzymaj, aby przypiąć do skrótów</li>
+<li data-i18n="guide.tracks_hold_add_queue"><b>Utwory</b>: przytrzymaj, aby dodać do kolejki</li>
+<li data-i18n="guide.devices_where_music_plays"><b>Urządzenia</b>: gdzie gra muzyka</li>
+<li data-i18n="guide.shuffle_repeat_toggles_place"><b>Losowo / Powtarzanie</b>: przełącza się w miejscu</li>
+<li><b data-i18n="guide.sleep_timer">Wyłącznik czasowy</b>, <b data-i18n="guide.often_skipped">Często pomijane</b>, <b data-i18n="guide.settings_qr">Kod QR do ustawień</b>, <b data-i18n="guide.about">Informacje</b></li></ul></div>
+<div class="card"><h3 data-i18n="guide.standby">Czuwanie</h3><p data-i18n="guide.after_set_time_screen" style="color:var(--dim);margin:0">Po ustawionym czasie ekran się przyciemnia, potem gaśnie albo pokazuje zegar. Dotyk, podniesienie lub przycisk go budzi. Przy dłuższym bezruchu pilot może przejść w głęboki sen.</p></div>
+<div class="card"><h3 data-i18n="guide.changing_wi_fi_network">Zmiana sieci Wi-Fi</h3><p data-i18n="guide.hold_boot_after_message" style="color:var(--dim);margin:0">Przytrzymaj <kbd>BOOT</kbd>. Po komunikacie „Trzymaj BOOT jeszcze chwilę…” pilot przejdzie w tryb konfiguracji. Inna możliwość: zakładka <b>Wi-Fi</b> w panelu.</p></div>
+</div></div>
+<div class="pane" id="p4"><div class="steps">
+<div class="card step"><h3 data-i18n="guide.get_file">Pobierz plik</h3><p data-i18n="guide.new_version_single_file">Nowa wersja to jeden plik: <code>SpotifyPilot.bin</code>.</p></div>
+<div class="card step"><h3 data-i18n="guide.panel_update">Panel → Aktualizacja</h3><p data-i18n="guide.choose_file_click_upload">Wybierz plik i kliknij <b>Wgraj aktualizację</b>. Nie zamykaj strony. Pilot pokaże „Wgrywam nową wersję przez Wi-Fi… Nie wyłączaj pilota.”</p></div>
+<div class="card step"><h3 data-i18n="guide.done">Gotowe</h3><p data-i18n="guide.remote_restarts_settings_networks">Pilot uruchomi się ponownie. Ustawienia, sieci, logowanie Spotify i pamięć okładek zostają.</p></div>
+<p class="note" data-i18n="guide.flash_memory_has_two">Pamięć ma dwie partycje programu (A/B). Jeśli wgrywanie się przerwie, pilot dalej działa na poprzedniej wersji.</p>
+</div></div>
+<div class="pane" id="p5"><div class="steps">
+<div class="card step"><h3 data-i18n="guide.connect_usb_c_cable">Podłącz kabel USB-C</h3><p data-i18n="guide.windows_computer_firmware_folder">Do komputera z Windows. W folderze <code>firmware</code> muszą być pliki <code>SpotifyPilot.bin</code>, <code>bootloader.bin</code> i <code>partitions.bin</code>.</p></div>
+<div class="card step"><h3 data-i18n="guide.run_flash_firmware_bat">Uruchom <code>flash_firmware.bat</code></h3><p data-i18n="guide.script_finds_port_flashes">Skrypt sam znajdzie port i wgra wszystkie pliki. Gdy płytka nie odpowiada, przytrzymaj <kbd>BOOT</kbd>, naciśnij <kbd>PWR</kbd> i puść <kbd>BOOT</kbd>.</p></div>
+<p class="note w" data-i18n="guide.first_cable_flash_partition">Pierwsze wgranie kablem albo zmiana tablicy partycji czyści pamięć okładek. Ustawienia w NVS zwykle zostają.</p>
+</div></div>
+</div>
+</section>
+<!-- ============ PANEL WWW ============ -->
+<section id="panel">
+<div class="wrap">
+<div class="sh reveal">
+<span class="kick" data-i18n="panel.web_panel">Panel WWW</span>
+<h2 data-i18n="panel.all_settings_your_browser">Wszystkie ustawienia w przeglądarce</h2>
+<p data-i18n="panel.remote_has_built_web">Pilot ma wbudowany serwer WWW. Otwierasz go w przeglądarce pod adresem IP pilota. Na komputerze zakładki są w bocznym menu, pogrupowane w Muzykę, Pilota i System, a na telefonie u góry strony.</p>
+</div>
+<div class="browser reveal">
+<div class="bbar"><i></i><i></i><i></i><span id="purl">http://192.168.1.57/?t=spotify</span></div>
+<iframe data-i18n-attr="title:panel.remote_web_panel_preview" data-panel="spotify" id="pframe" loading="lazy" src="about:blank" title="Panel WWW pilota – podgląd"></iframe>
+</div>
+<p class="pcap" data-i18n="panel.this_real_panel_from">To prawdziwy panel z pilota (wersja 6.4) z przykładowymi danymi. Możesz klikać zakładki po lewej, a zapisywanie jest tu wyłączone.</p>
+<div class="grid g3" style="margin-top:26px">
+<div class="card reveal"><h3 data-i18n="panel.music">Muzyka</h3><p data-i18n="panel.spotify_status_app_details" style="color:var(--dim);margin:0"><b>Spotify</b>: stan, dane aplikacji, logowanie, strona pośrednia. <b>Budzik</b>: godzina, dni, playlista, głośnik, narastanie głośności.</p></div>
+<div class="card reveal"><h3 data-i18n="panel.remote">Pilot</h3><p data-i18n="panel.display_brightness_background_color" style="color:var(--dim);margin:0"><b>Ekran</b>: jasność, kolor tła, obrót, język. <b>Czuwanie</b>: przyciemnianie, wygaszanie, głęboki sen. <b>Zegar i pogoda</b>, <b>Sterowanie</b>: przyciski i gesty.</p></div>
+<div class="card reveal"><h3>System</h3><p data-i18n="panel.wi_fi_networks_connection" style="color:var(--dim);margin:0"><b>Wi-Fi</b>: sieci i jakość połączenia. <b>Bateria</b>: wykres z 24 h. <b>Dziennik</b> zdarzeń. <b>Aktualizacja</b>: nowa wersja przez Wi-Fi, pamięć okładek, raport awarii.</p></div>
+</div>
+</div>
+</section>
+<!-- ============ TECHNIKA ============ -->
+<section id="technika">
+<div class="wrap">
+<div class="sh reveal">
+<span class="kick" data-i18n="tech.under_hood">Pod maską</span>
+<h2 data-i18n="tech.how_works">Jak to działa</h2>
+<p data-i18n="tech.everything_runs_single_esp32">Cały program działa na jednym mikrokontrolerze ESP32-C6 z 512 KB RAM, bez dodatkowej pamięci PSRAM. Każdy kilobajt jest policzony.</p>
+</div>
+<div class="card reveal" style="margin-bottom:18px">
+<h3 data-i18n="tech.architecture">Architektura</h3>
+<svg font-family="system-ui,Segoe UI,sans-serif" font-size="14" style="margin-top:10px" viewBox="0 -50 1100 380" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ar" markerHeight="7" markerWidth="7" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"><path d="M0 0L10 5L0 10z" fill="#1DB954"></path></marker></defs>
+<!-- urządzenie -->
+<rect fill="#141416" height="310" rx="18" stroke="#2c2c2e" width="560" x="10" y="10"></rect>
+<text fill="#1DB954" font-size="13" font-weight="700" letter-spacing="1.5" x="30" y="40">ESP32-C6 · SPOTIPILOT</text>
+<g>
+<rect fill="#1c1c1e" height="70" rx="12" stroke="#3a3a3c" width="160" x="30" y="60"></rect><text data-i18n="tech.lvgl_9_interface" fill="#fff" font-weight="700" text-anchor="middle" x="110" y="90">Interfejs LVGL 9</text><text data-i18n="tech.screens_gestures_menu" fill="#a1a1a6" font-size="12" text-anchor="middle" x="110" y="112">ekrany, gesty, menu</text>
+<rect fill="#1c1c1e" height="70" rx="12" stroke="#3a3a3c" width="160" x="30" y="150"></rect><text data-i18n="tech.sensors" fill="#fff" font-weight="700" text-anchor="middle" x="110" y="180">Czujniki</text><text data-i18n="tech.touch_gyro_rtc" fill="#a1a1a6" font-size="12" text-anchor="middle" x="110" y="202">dotyk · żyroskop · RTC</text>
+<rect fill="#1c1c1e" height="62" rx="12" stroke="#3a3a3c" width="160" x="30" y="240"></rect><text data-i18n="tech.power" fill="#fff" font-weight="700" text-anchor="middle" x="110" y="267">Zasilanie</text><text data-i18n="tech.axp2101_battery" fill="#a1a1a6" font-size="12" text-anchor="middle" x="110" y="287">AXP2101 · bateria</text>
+<rect fill="#152019" height="110" rx="12" stroke="#1DB954" width="160" x="220" y="60"></rect><text data-i18n="tech.spotify_task" fill="#fff" font-weight="700" text-anchor="middle" x="300" y="92">Zadanie Spotify</text><text data-i18n="tech.playback_state" fill="#a1a1a6" font-size="12" text-anchor="middle" x="300" y="114">stan odtwarzania</text><text data-i18n="tech.queue_history" fill="#a1a1a6" font-size="12" text-anchor="middle" x="300" y="132">kolejka · historia</text><text data-i18n="tech.commands" fill="#a1a1a6" font-size="12" text-anchor="middle" x="300" y="150">polecenia</text>
+<rect fill="#1c1c1e" height="112" rx="12" stroke="#3a3a3c" width="160" x="220" y="190"></rect><text data-i18n="tech.web_server" fill="#fff" font-weight="700" text-anchor="middle" x="300" y="220">Serwer WWW</text><text data-i18n="tech.settings_panel" fill="#a1a1a6" font-size="12" text-anchor="middle" x="300" y="242">panel ustawień</text><text data-i18n="tech.ota_update" fill="#a1a1a6" font-size="12" text-anchor="middle" x="300" y="260">aktualizacja OTA</text><text data-i18n="tech.event_log" fill="#a1a1a6" font-size="12" text-anchor="middle" x="300" y="278">dziennik</text>
+<rect fill="#1c1c1e" height="110" rx="12" stroke="#3a3a3c" width="140" x="410" y="60"></rect><text data-i18n="tech.jpeg_decoder" fill="#fff" font-weight="700" text-anchor="middle" x="480" y="92">Dekoder JPEG</text><text fill="#a1a1a6" font-size="12" text-anchor="middle" x="480" y="114">144×144 RGB565</text><text data-i18n="tech.dominant_color" fill="#a1a1a6" font-size="12" text-anchor="middle" x="480" y="132">kolor dominujący</text>
+<rect fill="#1c1c1e" height="112" rx="12" stroke="#F5C542" width="140" x="410" y="190"></rect><text fill="#fff" font-weight="700" text-anchor="middle" x="480" y="222">Flash 16 MB</text><text data-i18n="tech.105_covers_5_mb" fill="#a1a1a6" font-size="12" text-anchor="middle" x="480" y="244">105 okładek (5 MB)</text><text data-i18n="tech.settings_nvs" fill="#a1a1a6" font-size="12" text-anchor="middle" x="480" y="262">ustawienia (NVS)</text><text data-i18n="tech.firmware" fill="#a1a1a6" font-size="12" text-anchor="middle" x="480" y="280">program A / B</text>
+</g>
+<g fill="none" marker-end="url(#ar)" stroke="#1DB954" stroke-width="2">
+<path d="M190 95H218"></path><path d="M380 115H408"></path><path d="M480 170V188"></path><path d="M110 150V132"></path>
+</g>
+<!-- chmura -->
+<rect fill="#141416" height="310" rx="18" stroke="#2c2c2e" stroke-dasharray="6 6" width="430" x="660" y="10"></rect>
+<text fill="#a1a1a6" font-size="13" font-weight="700" letter-spacing="1.5" x="680" y="40">INTERNET</text>
+<rect fill="#152019" height="70" rx="12" stroke="#1DB954" width="180" x="690" y="60"></rect><text fill="#fff" font-weight="700" text-anchor="middle" x="780" y="90">Spotify Web API</text><text fill="#a1a1a6" font-size="12" text-anchor="middle" x="780" y="112">HTTPS · OAuth</text>
+<rect fill="#1c1c1e" height="70" rx="12" stroke="#3a3a3c" width="180" x="890" y="60"></rect><text data-i18n="tech.cover_server" fill="#fff" font-weight="700" text-anchor="middle" x="980" y="90">Serwer okładek</text><text fill="#a1a1a6" font-size="12" text-anchor="middle" x="980" y="112">i.scdn.co · HTTP</text>
+<rect fill="#1c1c1e" height="70" rx="12" stroke="#3a3a3c" width="180" x="690" y="150"></rect><text fill="#fff" font-weight="700" text-anchor="middle" x="780" y="180">Open-Meteo</text><text data-i18n="tech.weather_every_30_min" fill="#a1a1a6" font-size="12" text-anchor="middle" x="780" y="202">pogoda co 30 min</text>
+<rect fill="#1c1c1e" height="70" rx="12" stroke="#3a3a3c" width="180" x="890" y="150"></rect><text fill="#fff" font-weight="700" text-anchor="middle" x="980" y="180">NTP</text><text data-i18n="tech.internet_time" fill="#a1a1a6" font-size="12" text-anchor="middle" x="980" y="202">zegar z internetu</text>
+<rect fill="#1c1c1e" height="62" rx="12" stroke="#3a3a3c" width="380" x="690" y="240"></rect><text data-i18n="tech.spotify_connect_speakers" fill="#fff" font-weight="700" text-anchor="middle" x="880" y="267">Głośniki Spotify Connect</text><text data-i18n="tech.phone_computer_tv_speaker" fill="#a1a1a6" font-size="12" text-anchor="middle" x="880" y="287">telefon · komputer · TV · głośnik</text>
+<g fill="none" marker-end="url(#ar)" stroke="#1DB954" stroke-width="2"><path d="M300 58C300 -40 780 -40 780 56"></path><path d="M480 58C480 -10 980 -30 980 56" stroke-dasharray="5 5"></path></g>
+<rect fill="#18181a" height="22" rx="11" width="110" x="566" y="-40"></rect><text data-i18n="tech.wi_fi_2_4" fill="#1DB954" font-size="12" text-anchor="middle" x="621" y="-24">Wi-Fi 2,4 GHz</text>
+</svg>
+</div>
+<div class="grid g2">
+<div class="chart reveal">
+<h3 data-i18n="tech.flash_memory_map_16">Mapa pamięci flash (16 MB)</h3>
+<p class="s" data-i18n="tech.partitions_from_partitions_csv">Partycje z pliku <code>partitions.csv</code>, w megabajtach</p>
+<div class="bars" data-max="5">
+<div class="bar"><span data-i18n="tech.firmware_2">Program A</span><div class="t"><i data-v="3"></i></div><b>3 MB</b></div>
+<div class="bar"><span data-i18n="tech.firmware_ota">Program B (OTA)</span><div class="t"><i data-v="3"></i></div><b>3 MB</b></div>
+<div class="bar"><span data-i18n="tech.covers_littlefs">Okładki (LittleFS)</span><div class="t"><i data-v="5"></i></div><b>5 MB</b></div>
+<div class="bar"><span data-i18n="tech.crash_dump">Zrzut awarii</span><div class="t"><i class="o" data-v=".0625"></i></div><b>64 KB</b></div>
+<div class="bar"><span data-i18n="tech.settings_nvs_2">Ustawienia (NVS)</span><div class="t"><i class="o" data-v=".0195"></i></div><b>20 KB</b></div>
+</div>
+</div>
+<div class="chart reveal">
+<h3 data-i18n="tech.skipping_track_what_you">Przełączenie utworu – co widzisz</h3>
+<p class="s" data-i18n="tech.from_pressing_next_new">Od kliknięcia „następny” do nowej okładki na ekranie</p>
+<svg font-family="system-ui,sans-serif" font-size="13" viewBox="0 0 500 200">
+<text data-i18n="tech.before" fill="#a1a1a6" x="0" y="34">Dawniej</text>
+<rect class="anim-w" data-w="340" fill="#5a5a5e" height="20" rx="6" width="0" x="90" y="20"></rect>
+<text fill="#000" font-weight="700" text-anchor="end" x="440" y="35">2–3 s</text>
+<text data-i18n="tech.ask_spotify_download_cover" fill="#6e6e73" font-size="11.5" x="90" y="62">pytanie do Spotify → pobranie okładki → dekodowanie</text>
+<text data-i18n="tech.now" fill="#a1a1a6" x="0" y="114">Teraz</text>
+<rect class="anim-w" data-w="14" fill="#1DB954" height="20" rx="6" width="0" x="90" y="100"></rect>
+<text class="fadein" data-i18n="tech.instant" fill="#fff" x="128" y="115">od razu</text>
+<text data-i18n="tech.title_from_queue_cover" fill="#6e6e73" font-size="11.5" x="90" y="142">tytuł z kolejki, okładka z pamięci flash, potwierdzenie w tle</text>
+<line stroke="#2c2c2e" x1="90" x2="440" y1="168" y2="168"></line>
+<text fill="#6e6e73" font-size="11" x="90" y="188">0 s</text><text data-i18n="tech.1_5_s" fill="#6e6e73" font-size="11" text-anchor="middle" x="265" y="188">1,5 s</text><text fill="#6e6e73" font-size="11" text-anchor="end" x="440" y="188">3 s</text>
+</svg>
+</div>
+</div>
+<div class="card reveal" style="margin-top:18px">
+<h3 data-i18n="tech.specifications">Specyfikacja</h3>
+<div class="tw"><table>
+<tr><th data-i18n="tech.part">Element</th><th data-i18n="tech.details">Szczegóły</th></tr>
+<tr><td data-i18n="tech.board">Płytka</td><td>Waveshare ESP32-C6-Touch-AMOLED-2.16</td></tr>
+<tr><td data-i18n="tech.processor">Procesor</td><td data-i18n="tech.esp32_c6_risc_v">ESP32-C6, RISC-V 160 MHz, 512 KB SRAM, Wi-Fi 6 (2,4 GHz), flash 16 MB</td></tr>
+<tr><td data-i18n="tech.display">Ekran</td><td data-i18n="tech.2_16_amoled_co5300">AMOLED 2,16" CO5300, QSPI 40 MHz, podwójny bufor DMA, ok. 40 kl./s</td></tr>
+<tr><td data-i18n="tech.touch">Dotyk</td><td data-i18n="tech.cst9220_read_every_15">CST9220, odczyt co 15 ms</td></tr>
+<tr><td data-i18n="tech.sensors_2">Czujniki</td><td data-i18n="tech.qmi8658_accelerometer_gyroscope_pcf85063">QMI8658 (akcelerometr i żyroskop), PCF85063 (zegar czasu rzeczywistego)</td></tr>
+<tr><td data-i18n="tech.power_2">Zasilanie</td><td data-i18n="tech.axp2101_li_po_battery">AXP2101, akumulator Li-Po, USB-C</td></tr>
+<tr><td data-i18n="tech.software">Oprogramowanie</td><td data-i18n="tech.arduino_esp32_3_3">Arduino-ESP32 3.3, LVGL 9, ArduinoJson, TJpgDec, LittleFS; kompilacja z -O2</td></tr>
+<tr><td>Spotify</td><td data-i18n="tech.web_api_via_oauth">Web API przez OAuth (Authorization Code + odświeżanie tokenu)</td></tr>
+</table></div>
+</div>
+</div>
+</section>
+<!-- ============ WERSJE ============ -->
+<section id="wersje">
+<div class="wrap">
+<div class="sh reveal">
+<span class="kick" data-i18n="versions.version_history">Historia wersji</span>
+<h2 data-i18n="versions.what_changed">Co się zmieniało</h2>
+<p data-i18n="versions.project_started_as_voice">Projekt zaczynał jako asystent głosowy. Z czasem stał się pełnym pilotem Spotify.</p>
+</div>
+<div class="tl">
+<div class="ver now reveal"><div class="card"><div class="vh"><b>6.4</b><span data-i18n="versions.december_2026_current">grudzień 2026 · aktualna</span></div><ul>
+<li data-i18n="versions.no_more_brief_screen">Koniec chwilowych przycięć ekranu: okładki zapisują się do pamięci flash dopiero po 3 s bez dotyku</li>
+<li data-i18n="versions.covers_upcoming_tracks_are">Pobieranie okładek kolejnych utworów rusza tylko, gdy nie używasz pilota</li>
+<li data-i18n="versions.screen_frame_measurement_shows">Pomiar „Klatka ekranu” pokazuje maksimum z ostatniej minuty i pomija start</li></ul></div></div>
+<div class="ver reveal"><div class="card"><div class="vh"><b>6.3</b><span data-i18n="versions.performance">wydajność</span></div><ul>
+<li data-i18n="versions.whole_speed_review_built">Przegląd całego kodu pod kątem szybkości, kompilacja z -O2</li>
+<li data-i18n="versions.double_screen_buffer_faster">Podwójny bufor ekranu i szybszy odczyt dotyku</li>
+<li data-i18n="versions.frame_time_measurement_about">Pomiar czasu klatki w Informacjach i w panelu</li></ul></div></div>
+<div class="ver reveal"><div class="card"><div class="vh"><b>6.x</b><span data-i18n="versions.instant_switching">błyskawiczne przełączanie</span></div><ul>
+<li data-i18n="versions.next_5_tracks_from">5 kolejnych utworów z kolejki i 5 poprzednich z historii, z okładkami pobieranymi zawczasu</li>
+<li data-i18n="versions.5_mb_cover_cache">Pamięć okładek 5 MB (105 sztuk), okładki po zwykłym HTTP</li>
+<li data-i18n="versions.fast_start_remembered_wi">Szybki start: zapamiętany kanał i punkt dostępu Wi-Fi oraz zapisany token Spotify</li>
+<li data-i18n="versions.adjustable_volume_step_for">Regulacja kroku głośności przy pokrętle, ekran startowy „SpotiPilot by Maciej Rogacki”</li></ul></div></div>
+<div class="ver reveal"><div class="card"><div class="vh"><b>5.x</b><span data-i18n="versions.gestures_library">gesty i biblioteka</span></div><ul>
+<li data-i18n="versions.turn_remote_volume_knob">Pokrętło z obudowy (żyroskop) z pierścieniem głośności</li>
+<li data-i18n="versions.double_tap_cover_like">Podwójne stuknięcie w okładkę = polub, animacja serca</li>
+<li data-i18n="versions.add_playlist_often_skipped">„Dodaj do playlisty” i „Często pomijane”</li>
+<li data-i18n="versions.polish_english_desktop_layout">Język polski i angielski, panel WWW w wersji na komputer, Menu → Informacje</li></ul></div></div>
+<div class="ver reveal"><div class="card"><div class="vh"><b>4.x</b><span data-i18n="versions.panel_reliability">panel i niezawodność</span></div><ul>
+<li data-i18n="versions.new_tabbed_web_panel">Nowy panel WWW z zakładkami, aktualizacja przez Wi-Fi</li>
+<li data-i18n="versions.several_wi_fi_networks">Kilka sieci Wi-Fi, przechodzenie na silniejszy punkt dostępu, tryb zgodności</li>
+<li data-i18n="versions.boot_button_actions_qr">Przycisk BOOT z akcjami, kod QR przeniesiony do Menu</li>
+<li data-i18n="versions.alarm_night_mode_clock">Budzik, tryb nocny, zegar z pogodą, wyłącznik czasowy, dziennik zdarzeń</li></ul></div></div>
+<div class="ver reveal"><div class="card"><div class="vh"><b data-i18n="versions.3_x_earlier">3.x i wcześniej</b><span data-i18n="versions.beginnings">początki</span></div><ul>
+<li data-i18n="versions.from_voice_assistant_spotify">Od asystenta głosowego do pilota Spotify Connect</li>
+<li data-i18n="versions.now_playing_screen_with">Ekran odtwarzania z okładką, playlisty, urządzenia</li>
+<li data-i18n="versions.cable_flashing_with_flash">Wgrywanie kablem skryptem <code>flash_firmware.bat</code></li></ul></div></div>
+</div>
+</div>
+</section>
+<!-- ============ POBIERZ ============ -->
+<section id="pobierz">
+<div class="wrap">
+<div class="sh reveal">
+<span class="kick" data-i18n="download.download">Pobierz</span>
+<h2 data-i18n="download.firmware_docs">Kod, firmware i dokumentacja</h2>
+<p data-i18n="download.whole_project_open_lives">Cały projekt jest otwarty i leży na GitHubie: kod źródłowy firmware, ta strona i dokumentacja po angielsku.</p>
+</div>
+<div class="grid g3">
+<div class="card feat reveal dl"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"></path></svg></div><h3 data-i18n="download.source_zip">Kod źródłowy (ZIP)</h3><p data-i18n="download.whole_repository_one_file">Całe repozytorium w jednym pliku: firmware, strona WWW, dokumentacja i gotowe pliki do wgrania.</p><a class="btn" data-gh="zip" data-i18n="download.download_zip" href="#">Pobierz ZIP</a></div>
+<div class="card feat reveal dl"><div class="ico"><svg viewBox="0 0 24 24"><rect height="18" rx="2" width="14" x="5" y="3"></rect><path d="M9 7h6M9 11h6M9 15h3"></path></svg></div><h3>Firmware 6.4 (.bin)</h3><p data-i18n="download.ready_file_install_from">Gotowy plik do wgrania przez panel WWW (Aktualizacja) albo kablem razem z bootloader.bin i partitions.bin.</p><a class="btn" data-gh="bin" data-i18n="download.download_bin" href="#">Pobierz .bin</a></div>
+<div class="card feat reveal dl"><div class="ico"><svg aria-hidden="true" height="24" viewBox="0 0 16 16" width="24"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" fill="currentColor"></path></svg></div><h3 data-i18n="download.github_repository">Repozytorium na GitHubie</h3><p data-i18n="download.change_history_bug_reports">Historia zmian, zgłaszanie błędów i dokumentacja: instrukcja, kompilacja, architektura.</p><a class="btn gray" data-gh="repo" data-i18n="download.open_github" href="#" rel="noopener" target="_blank">Otwórz GitHub</a></div>
+</div>
+<p class="pcap reveal ghurl" style="margin-top:16px"><code data-gh-text="repo">github.com</code></p>
+</div>
+</section>
+<!-- ============ FAQ ============ -->
+<section id="faq">
+<div class="wrap">
+<div class="sh reveal">
+<span class="kick" data-i18n="help.help">Pomoc</span>
+<h2 data-i18n="help.troubleshooting">Rozwiązywanie problemów</h2>
+</div>
+<details><summary data-i18n="help.remote_does_not_connect">Pilot nie łączy się z Wi-Fi</summary><p data-i18n="help.remote_supports_2_4">Pilot obsługuje tylko pasmo <b>2,4 GHz</b>. Sprawdź hasło w zakładce Wi-Fi. Jeśli połączenie się zrywa, włącz „Tryb zgodności (bez Wi-Fi 6)”. W zakładce Wi-Fi zobaczysz sygnał, kanał, moc nadawania i liczbę zerwań.</p></details>
+<details><summary data-i18n="help.spotify_login_window_does">Nie otwiera się okno logowania Spotify</summary><p data-i18n="help.login_always_forces_account">Logowanie zawsze wymusza okno wyboru konta. Jeśli przeglądarka mimo to przeskakuje dalej, wyloguj się ze Spotify w tej przeglądarce albo użyj okna prywatnego. Po zalogowaniu skopiuj <b>cały</b> adres z paska.</p></details>
+<details><summary data-i18n="help.menu_available_once_connected">„Menu dostępne po połączeniu ze Spotify”</summary><p data-i18n="help.remote_has_no_valid">Pilot nie ma jeszcze ważnego logowania albo nic nie gra. Włącz muzykę na dowolnym urządzeniu Spotify Connect albo zaloguj się ponownie w zakładce Spotify.</p></details>
+<details><summary data-i18n="help.private_playlists_likes_are">Brak prywatnych playlist albo polubień</summary><p data-i18n="help.log_again_menu_settings">Zaloguj się ponownie (Menu → Kod QR do ustawień → Spotify → Zaloguj ponownie). Nowe uprawnienia, takie jak polubienia i historia, wymagają ponownej zgody.</p></details>
+<details><summary data-i18n="help.clock_with_weather_does">Zegar z pogodą się nie pojawia</summary><p data-i18n="help.turn_show_clock_instead">Włącz „Pokazuj zegar zamiast czarnego ekranu”. Jeśli muzyka gra, włącz też „Także gdy gra muzyka”. Przycisk „Pokaż zegar teraz” w zakładce Zegar i pogoda pozwala to od razu sprawdzić. Gdy pogoda się nie pokazuje, sprawdź nazwę miasta.</p></details>
+<details><summary data-i18n="help.screen_sometimes_stutters">Ekran czasem przycina</summary><p data-i18n="help.menu_about_update_tab">W Menu → Informacje oraz w zakładce Aktualizacja jest „Klatka ekranu”: średnia i maksimum z ostatniej minuty. Średnia ok. 20–25 ms jest prawidłowa. Od wersji 6.4 zapisy okładek do pamięci flash nie wypadają w trakcie używania pilota.</p></details>
+<details><summary data-i18n="help.how_do_clear_cover">Jak wyczyścić pamięć okładek?</summary><p data-i18n="help.panel_update_clear_cover">Panel → Aktualizacja → „Wyczyść pamięć okładek”. Okładki pobiorą się ponownie przy kolejnych utworach.</p></details>
+<details><summary data-i18n="help.remote_froze_restarted">Pilot się zawiesił albo zrestartował</summary><p data-i18n="help.log_tab_has_event">W zakładce Dziennik jest historia zdarzeń, a w zakładce Aktualizacja raport awarii z ostatnim powodem restartu. Wyślij go autorowi razem z numerem wersji.</p></details>
+</div>
+</section>
+<footer>
+<div class="wrap">
+<div data-i18n="footer.spotipilot_by_maciej_rogacki"><b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh="repo" href="#" rel="noopener" target="_blank">GitHub</a> · wersja 6.4</div>
+<div data-i18n="footer.independent_project_not_affiliated">Projekt niezależny, niezwiązany ze Spotify AB. „Spotify” jest znakiem towarowym Spotify AB.</div>
+</div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
