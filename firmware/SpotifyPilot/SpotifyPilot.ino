@@ -40,7 +40,7 @@
 #include "spotify_client.h"
 #include "i18n.h"
 
-#define FW_VERSION   "6.9"
+#define FW_VERSION   "6.9.1"
 #define AP_NAME      "Spotify-Pilot"
 #define HOSTNAME     "pilot"
 #define BOOT_BTN_PIN BSP_BOOT_BUTTON
@@ -88,7 +88,7 @@ struct UiCfg {
 static void load_ucfg() {
   Preferences p;
   p.begin("ui", true);
-  g_lang = p.getUChar("lang", 0) ? 1 : 0;
+  g_lang = p.getUChar("lang", 1) ? 1 : 0;   // domyślnie angielski (do wyboru przy pierwszej konfiguracji)
   ucfg.dim_s = p.getInt("dim_s", ucfg.dim_s);
   ucfg.off_s = p.getInt("off_s", ucfg.off_s);
   ucfg.bright = p.getInt("bright", ucfg.bright);
@@ -482,16 +482,38 @@ static void connect_best() {
   dns.start(53, "*", ip);
   WebServer portal(80);
 
-  String page = String("<!doctype html><html><head><title>Spotify Pilot</title>") + CSS +
-    "</head><body><h1>Spotify Pilot – Wi-Fi</h1><form method=post action=/save><label>" + T("Sieć Wi-Fi (2,4 GHz)", "Wi-Fi network (2.4 GHz)") +
-    "</label><select onchange=\"document.getElementById('s').value=this.value\"><option value=''>" + T("— wybierz —", "— choose —") + "</option>" +
-    opts + "</select><label>" + T("…lub wpisz nazwę", "…or type the name") + "</label><input id=s name=ssid value=\"" + esc(cfg_ssid) + "\"><label>" +
-    T("Hasło Wi-Fi", "Wi-Fi password") + "</label><input name=pass type=password><button>" + T("Zapisz i uruchom ponownie", "Save and restart") +
-    "</button></form><p><small>" +
-    T("Logowanie do Spotify zrobisz potem na stronie płytki w swojej sieci – adres pokaże się na ekranie.",
-      "You will log in to Spotify later on the board's page in your network – the address will appear on screen.") + "</small></p></body></html>";
+  String page;
+  auto build = [&]() {   // strona i ekran w bieżącym języku (przełącznik na górze strony)
+    page = String("<!doctype html><html lang=") + T("pl", "en") + "><head><title>Spotify Pilot</title>" + CSS +
+      "</head><body><div class=hd><h1>Spotify Pilot – Wi-Fi</h1><div class=lang>"
+      "<a href='/l?l=en'" + (g_lang ? " class=on" : "") + ">English</a><a href='/l?l=pl'" + (g_lang ? "" : " class=on") + ">Polski</a></div></div>"
+      "<form method=post action=/save><label>" + T("Sieć Wi-Fi (2,4 GHz)", "Wi-Fi network (2.4 GHz)") +
+      "</label><select onchange=\"document.getElementById('s').value=this.value\"><option value=''>" + T("— wybierz —", "— choose —") + "</option>" +
+      opts + "</select><label>" + T("…lub wpisz nazwę", "…or type the name") + "</label><input id=s name=ssid value=\"" + esc(cfg_ssid) + "\"><label>" +
+      T("Hasło Wi-Fi", "Wi-Fi password") + "</label><input name=pass type=password><button>" + T("Zapisz i uruchom ponownie", "Save and restart") +
+      "</button></form><p><small>" +
+      T("Logowanie do Spotify zrobisz potem na stronie płytki w swojej sieci – adres pokaże się na ekranie.",
+        "You will log in to Spotify later on the board's page in your network – the address will appear on screen.") + "</small></p></body></html>";
+    String body = T("1. Połącz telefon z siecią Wi-Fi:\n      " AP_NAME "\n\n2. Strona konfiguracji otworzy się sama.\n    Jeśli nie – wejdź na:\n      http://",
+                    "1. Connect your phone to the Wi-Fi network:\n      " AP_NAME "\n\n2. The setup page opens by itself.\n    If not, go to:\n      http://") +
+                  ip.toString() + T("\n\n3. Wybierz swoją sieć, wpisz hasło i zapisz.\n\nJęzyk zmienisz u góry strony.",
+                                    "\n\n3. Pick your network, enter the password and save.\n\nLanguage: switch it at the top of the page.");
+    music_message(T("Konfiguracja Wi-Fi", "Wi-Fi setup"), body.c_str());
+  };
+  build();
 
   portal.on("/", [&]() { portal.send(200, "text/html; charset=utf-8", page); });
+  portal.on("/l", [&]() {   // wybór języka już przy pierwszej konfiguracji
+    uint8_t l = portal.arg("l") == "pl" ? 0 : 1;
+    Preferences p;
+    p.begin("ui", false);
+    p.putUChar("lang", l);
+    p.end();
+    g_lang = l;
+    build();
+    portal.sendHeader("Location", "/", true);
+    portal.send(303, "text/plain", "");
+  });
   portal.on("/save", HTTP_POST, [&]() {
     Preferences p;
     p.begin("cv", false);
@@ -507,11 +529,6 @@ static void connect_best() {
     portal.send(302, "text/plain", "");
   });
   portal.begin();
-
-  String body = T("1. Połącz telefon z siecią Wi-Fi:\n      " AP_NAME "\n\n2. Strona konfiguracji otworzy się sama.\n    Jeśli nie – wejdź na:\n      http://",
-                  "1. Connect your phone to the Wi-Fi network:\n      " AP_NAME "\n\n2. The setup page opens by itself.\n    If not, go to:\n      http://") +
-                ip.toString() + T("\n\n3. Wybierz swoją sieć, wpisz hasło i zapisz.", "\n\n3. Pick your network, enter the password and save.");
-  music_message(T("Konfiguracja Wi-Fi", "Wi-Fi setup"), body.c_str());
   for (;;) {
     dns.processNextRequest();
     portal.handleClient();

@@ -1,6 +1,12 @@
 # Changelog
 
-## 6.9 · December 2026 · current
+## 6.9.1 · December 2026 · current
+
+- **English is now the default language** on a new (or reset) remote.
+- **Language choice during first setup:** the Wi-Fi setup page has an *English / Polski* switch at the top; it changes the page and the remote's screen right away and is remembered.
+- Weather city lookup follows the chosen language.
+
+## 6.9 · December 2026
 
 - **“Often skipped” fixed and extended.** A skip is now detected from Spotify's playback state (the track changed within the first 30 s, same playlist, not a “previous” or a track you picked), so skips made on the phone, computer or speaker count too.
 - Liked Songs count as well; *Remove* takes such a track out of Liked Songs.

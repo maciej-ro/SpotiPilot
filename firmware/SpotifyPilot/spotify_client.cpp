@@ -1418,7 +1418,7 @@ static String url_enc(const String &s) {
 static void wx_geocode() {
   wx_geo_pending = false;
   HTTPClient http;
-  int code = request(http, "GET", "https://geocoding-api.open-meteo.com/v1/search?count=1&language=pl&name=" + url_enc(wx_city));
+  int code = request(http, "GET", "https://geocoding-api.open-meteo.com/v1/search?count=1&language=" + String(T("pl", "en")) + "&name=" + url_enc(wx_city));
   JsonDocument f, d;
   f["results"][0]["latitude"] = true;
   f["results"][0]["longitude"] = true;

@@ -33,7 +33,7 @@ A clickable preview of the real panel with sample data is in the [project websit
   - **Rotation** (0°/90°/180°/270° or automatic),
   - **Auto rotation: reverse direction**,
   - **Calibrate rotation**: hold the remote upright with the text level, then click.
-- **Language:** Polish / English.
+- **Language:** English (default) / Polish.
 
 ### Standby
 

@@ -30,7 +30,8 @@ This guide covers firmware **6.9**. Names of screens and buttons are given as th
 1. Turn the remote on: plug in USB-C or briefly press **PWR**. The start screen *SpotiPilot by Maciej Rogacki* appears with a progress bar.
 2. If no network is saved yet, the remote creates its own Wi-Fi network named **`Spotify-Pilot`** and shows a QR code. Scan it or join the network manually.
 3. The setup page opens by itself (captive portal). If it does not, open the address shown on the screen.
-4. Pick your home network, enter the password and save. The remote restarts and joins it.
+4. The remote starts in **English**. To use Polish, tap **Polski** at the top of the setup page – the page and the remote's screen switch at once (you can change it later in the web panel, *Display → Language*).
+5. Pick your home network, enter the password and save. The remote restarts and joins it.
 
 Good to know:
 
