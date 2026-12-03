@@ -1,6 +1,11 @@
 # Changelog
 
-## 7.0 · December 2026 · current
+## 7.0.1 · December 2026 · current
+
+- The message bubble now looks like the one in the website demo: a slim, wide pill sitting on the status line, between the Wi-Fi bars and the battery.
+- **Liked tracks show a small green heart** in the bottom-right corner of the cover.
+
+## 7.0 · December 2026
 
 - **Message bubble:** all short messages – next / previous, added to playlist or queue, button actions and errors – now appear in a dark rounded bubble at the top of the screen (as in the website demo) instead of green or red text in the status line.
 - **Volume button instead of the heart:** the button right of the cover opens a full-screen volume view with a big slider, the percentage and the speaker name, plus − / + buttons. Liking moves to a double-tap of the cover, which now toggles: a second double-tap removes the track from Liked Songs.

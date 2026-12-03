@@ -140,12 +140,13 @@ static void bubble(const char *msg, uint32_t ms) {   // wątek LVGL
     lv_obj_set_style_bg_opa(bub, LV_OPA_COVER, 0);
     lv_obj_set_style_border_color(bub, lv_color_hex(0x3A3A3C), 0);
     lv_obj_set_style_border_width(bub, 2, 0);
-    lv_obj_set_style_radius(bub, 28, 0);
-    lv_obj_set_style_pad_hor(bub, 24, 0);
-    lv_obj_set_style_pad_ver(bub, 10, 0);
-    lv_obj_set_style_shadow_width(bub, 24, 0);
-    lv_obj_set_style_shadow_color(bub, lv_color_hex(0x000000), 0);
-    lv_obj_set_style_shadow_opa(bub, LV_OPA_70, 0);
+    lv_obj_set_style_radius(bub, 18, 0);
+    lv_obj_set_style_min_width(bub, 290, 0);     // jak na stronie: szeroka pigułka na pasku stanu
+    lv_obj_set_style_min_height(bub, 36, 0);
+    lv_obj_set_style_pad_hor(bub, 22, 0);
+    lv_obj_set_style_pad_ver(bub, 3, 0);
+    lv_obj_set_layout(bub, LV_LAYOUT_FLEX);
+    lv_obj_set_flex_align(bub, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_clear_flag(bub, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_clear_flag(bub, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(bub, LV_OBJ_FLAG_IGNORE_LAYOUT);
@@ -159,7 +160,7 @@ static void bubble(const char *msg, uint32_t ms) {   // wątek LVGL
   }
   lv_label_set_text(bub_lbl, msg);
   lv_obj_update_layout(bub);
-  lv_obj_align(bub, LV_ALIGN_TOP_MID, 0, 22);
+  lv_obj_align(bub, LV_ALIGN_TOP_MID, 0, 7);   // środek na wysokości napisu stanu, między Wi-Fi a baterią
   bool was_hidden = lv_obj_has_flag(bub, LV_OBJ_FLAG_HIDDEN);
   lv_anim_delete(bub, NULL);
   lv_obj_clear_flag(bub, LV_OBJ_FLAG_HIDDEN);
@@ -181,7 +182,22 @@ static void bubble_tick() {
   lv_anim_set_completed_cb(&a, bub_hidden);
   lv_anim_start(&a);
 }
-static void toast(const char *msg) { bubble(msg, 1800); }   // krótki komunikat (wątek LVGL)
+static void toast(const char *msg) { bubble(msg, 1800); }
+
+// ---- małe serduszko w rogu okładki, gdy utwór jest w Polubionych
+static const uint8_t heart_a8[16 * 15] = {0,0,4,96,151,143,76,0,0,76,143,151,96,4,0,0,0,12,195,255,255,255,255,183,183,255,255,255,255,195,12,0,0,139,255,255,255,255,255,255,255,255,255,255,255,255,139,0,0,227,255,255,255,255,255,255,255,255,255,255,255,255,227,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,0,0,239,255,255,255,255,255,255,255,255,255,255,255,255,239,0,0,187,255,255,255,255,255,255,255,255,255,255,255,255,187,0,0,92,255,255,255,255,255,255,255,255,255,255,255,255,92,0,0,4,215,255,255,255,255,255,255,255,255,255,255,215,4,0,0,0,52,251,255,255,255,255,255,255,255,255,251,52,0,0,0,0,0,84,251,255,255,255,255,255,255,251,84,0,0,0,0,0,0,0,80,243,255,255,255,255,243,80,0,0,0,0,0,0,0,0,0,40,207,255,255,207,40,0,0,0,0,0,0,0,0,0,0,0,4,139,139,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+static const lv_image_dsc_t heart_dsc = {
+    .header = {.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_A8, .flags = 0, .w = 16, .h = 15, .stride = 16, .reserved_2 = 0},
+    .data_size = sizeof(heart_a8),
+    .data = heart_a8,
+    .reserved = NULL,
+    .reserved_2 = NULL};
+static lv_obj_t *like_badge = nullptr;
+static void like_badge_update() {
+  if (!like_badge) return;
+  if (liked == 1) lv_obj_clear_flag(like_badge, LV_OBJ_FLAG_HIDDEN);
+  else lv_obj_add_flag(like_badge, LV_OBJ_FLAG_HIDDEN);
+}   // krótki komunikat (wątek LVGL)
 static void ev_vol_btn(lv_event_t *);
 
 static void show_tracks_view(bool on);
@@ -633,6 +649,7 @@ static void ev_art(lv_event_t *) {
     liked = !liked;
     like_cmd_t = millis();
     if (liked) heart_burst();
+    like_badge_update();
     spotify_cmd("like");
     toast(liked ? T("Dodano do polubionych", "Added to Liked Songs") : T("Usunięto z polubionych", "Removed from Liked Songs"));
     return;
@@ -898,6 +915,22 @@ void music_ui_init() {
   lv_obj_add_flag(img_art, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_add_event_cb(img_art, ev_art, LV_EVENT_SHORT_CLICKED, NULL);
   lv_obj_add_flag(img_art, LV_OBJ_FLAG_HIDDEN);
+  like_badge = lv_obj_create(img_art);   // dziecko okładki: chowa się i przesuwa razem z nią
+  lv_obj_remove_style_all(like_badge);
+  lv_obj_set_size(like_badge, 26, 26);
+  lv_obj_set_style_radius(like_badge, LV_RADIUS_CIRCLE, 0);
+  lv_obj_set_style_bg_color(like_badge, lv_color_hex(0x000000), 0);
+  lv_obj_set_style_bg_opa(like_badge, LV_OPA_60, 0);
+  lv_obj_clear_flag(like_badge, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_clear_flag(like_badge, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_align(like_badge, LV_ALIGN_BOTTOM_RIGHT, -5, -5);
+  lv_obj_t *hi = lv_image_create(like_badge);
+  lv_image_set_src(hi, &heart_dsc);
+  lv_obj_set_style_image_recolor(hi, lv_color_hex(COL_ACCENT), 0);
+  lv_obj_set_style_image_recolor_opa(hi, LV_OPA_COVER, 0);
+  lv_obj_clear_flag(hi, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_align(hi, LV_ALIGN_CENTER, 0, 1);
+  lv_obj_add_flag(like_badge, LV_OBJ_FLAG_HIDDEN);
 
   lbl_title = label(&font_pl_30, COL_TEXT, 420);
   lv_label_set_long_mode(lbl_title, LV_LABEL_LONG_SCROLL_CIRCULAR);
@@ -1181,6 +1214,7 @@ void music_set_state(const char *body) {
   int cm = cur_artist_name.indexOf(", ");
   if (cm > 0) cur_artist_name = cur_artist_name.substring(0, cm);
   if (millis() - like_cmd_t > 4000) liked = lk;   // nie nadpisuj świeżego kliknięcia
+  like_badge_update();
   dur_ms = dur;
   if (!seeking && millis() - seek_cmd_t > 2500) {   // po przewinięciu poczekaj, aż Spotify to odnotuje
     pos_ms = pos;
@@ -2279,6 +2313,7 @@ static void render_track(const TrackInfo &t) {
   lv_label_set_text(lbl_title, t.title.c_str());
   lv_label_set_text(lbl_artist, t.artist.c_str());
   liked = -1;   // polubienie nowego utworu dopiero z odczytu
+  like_badge_update();
   dur_ms = t.dur;
   pos_ms = 0;
   pos_base_t = millis();

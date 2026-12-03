@@ -123,6 +123,7 @@
       q('.stitle').textContent = t(tr.t); q('.sartist').textContent = t(tr.a);
       q('.sart').setAttribute('fill', tr.art); q('.sart-motif').style.opacity = i ? 0 : 1;
       el = 0; dev.style.setProperty('--accent', tr.c);
+      q('.likebadge').style.opacity = 0;   // nowy utwór – jeszcze nie polubiony
     }
     function changeTrack(dir) {
       const out = [{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${dir * 70}px)`, opacity: 0 }];
@@ -185,7 +186,7 @@
         show('play'); tap(220, 166); later(() => tap(220, 166), 180);
         const h = q('.heart'); h.style.opacity = 1;
         h.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: .45 }, { transform: 'scale(1)', opacity: 1, offset: .7 }, { transform: 'scale(1.05)', opacity: 0 }], { duration: 1200, easing: 'ease-out', fill: 'forwards' });
-        flash(t('js.liked'));
+        flash(t('js.liked')); later(() => q('.likebadge').style.opacity = 1, 500);
       } else if (g === 'menu') {
         show('play'); tap(112, 166); press(q('.menub'));
         later(() => {

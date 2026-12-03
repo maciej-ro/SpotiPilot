@@ -60,11 +60,11 @@ The remote talks to the official Spotify Web API through **your own Spotify app*
 |---|---|
 | Status bar | Wi-Fi strength, connection status, battery level |
 | Green menu button (left of the cover) | Opens the menu |
-| Cover | Tap: shortcuts to pinned playlists (up to 4). Double-tap: like / unlike. |
+| Cover | Tap: shortcuts to pinned playlists (up to 4). Double-tap: like / unlike. A small green heart in the corner means the track is in your Liked Songs. |
 | Volume button (right of the cover) | Opens a full-screen volume view: a big slider and the percentage. Drag the slider or use **−** / **+** (5% steps); tap outside or wait 4 s to close. |
 | Progress bar | Elapsed and total time. Drag to seek. |
 | Previous / Play-Pause / Next | Playback control |
-| Message bubble | Short messages (*Next »*, *Added to playlist*, errors) pop up in a dark bubble at the top of the screen and fade out after a moment. |
+| Message bubble | Short messages (*Next »*, *Added to playlist*, errors) pop up in a slim dark bubble over the status line and fade out after a moment. |
 
 **Instant track change.** The remote keeps the next 5 tracks from the queue and the previous 5 from history, and fetches their covers ahead of time. When you skip, the new title and cover appear at once, and Spotify confirms in the background.
 
