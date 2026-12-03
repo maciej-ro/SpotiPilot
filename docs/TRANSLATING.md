@@ -43,3 +43,8 @@ The first match wins:
 - **Texts used by the animations** (the remote demo) are the `js.*` keys at the end of each block.
 - **Attributes** such as `title`, `aria-label` and `meta description` are translated through `data-i18n-attr="attr:key"`.
 - **GitHub links** are set in [`website/assets/config.js`](../website/assets/config.js), not in the translations.
+
+## Publishing changes
+
+`index.html` loads the assets with a version suffix (`style.css?v=6.4.2`, `i18n.js?v=6.4.2`, …).
+After you change any file in `assets/`, bump that number in `index.html`, so visitors' browsers fetch the new files instead of cached ones.
