@@ -27,6 +27,8 @@ if exist "update.bundle" (
   git fetch -q update.bundle main || goto :fail
   git merge-base --is-ancestor origin/main FETCH_HEAD || (echo [!] update.bundle jest nieaktualny - popros Claude o nowy. & goto :fail)
   git reset -q FETCH_HEAD || goto :fail
+  rem pliki z paczki, ktorych nie ma w folderze (np. .github), odtworz zamiast je usuwac
+  for /f "delims=" %%f in ('git ls-files -d') do git checkout -q -- "%%f"
   del update.bundle
 ) else (
   git merge -q --ff-only origin/main 2>nul
