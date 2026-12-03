@@ -1,20 +1,37 @@
 @echo off
-rem SpotiPilot - wysyla zmiany z tego folderu na https://github.com/maciej-ro/SpotiPilot
-rem Jesli w glownym folderze projektu lezy update.bundle (np. od Claude), najpierw go wczytuje.
+rem SpotiPilot - wysyla projekt z tego folderu na https://github.com/maciej-ro/SpotiPilot
+rem  - przy pierwszym uruchomieniu laczy folder z repozytorium na GitHubie,
+rem  - wczytuje update.bundle (paczke zmian od Claude), jesli lezy w glownym folderze,
+rem  - zapisuje i wysyla Twoje wlasne zmiany w plikach.
 setlocal
 cd /d "%~dp0.."
+set "URL=https://github.com/maciej-ro/SpotiPilot.git"
 where git >nul 2>nul || if exist "C:\Program Files\Git\cmd\git.exe" set "PATH=C:\Program Files\Git\cmd;%PATH%"
 where git >nul 2>nul || (echo [!] Nie znaleziono Gita. & pause & exit /b 1)
-git remote set-url origin https://github.com/maciej-ro/SpotiPilot.git 2>nul || git remote add origin https://github.com/maciej-ro/SpotiPilot.git
-echo Pobieram zmiany z GitHuba...
-git pull -q --ff-only origin main || goto :fail
+
+if not exist ".git" (
+  echo Lacze folder z GitHubem...
+  git init -q -b main || goto :fail
+  git remote add origin %URL% || goto :fail
+)
+git remote set-url origin %URL%
+echo Pobieram stan z GitHuba...
+git fetch -q origin main || goto :fail
+git rev-parse -q --verify HEAD >nul 2>nul || git reset -q origin/main || goto :fail
+
 if exist "update.bundle" (
   echo Wczytuje update.bundle...
   git fetch -q update.bundle main || goto :fail
-  git merge -q --ff-only FETCH_HEAD || goto :fail
+  git merge-base --is-ancestor origin/main FETCH_HEAD || (echo [!] update.bundle jest nieaktualny - popros Claude o nowy. & goto :fail)
+  git reset -q FETCH_HEAD || goto :fail
   del update.bundle
+) else (
+  git merge -q --ff-only origin/main 2>nul
 )
-echo Wysylam na GitHuba (maciej-ro/SpotiPilot)...
+
+git add -A
+git diff --cached --quiet || git commit -q -m "Update from desktop" || goto :fail
+echo Wysylam na GitHuba...
 git push -u origin main || goto :fail
 echo.
 echo Gotowe: https://github.com/maciej-ro/SpotiPilot
