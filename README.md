@@ -7,18 +7,18 @@ No phone and no computer needed: it joins your Wi-Fi, logs in to Spotify and con
 
 **🌐 Website: [kill.ninja/SpotiPilot](https://kill.ninja/SpotiPilot/)** · [Download ZIP](https://github.com/maciej-ro/SpotiPilot/archive/refs/heads/main.zip) · [Firmware .bin](release/SpotifyPilot.bin)
 
-> Firmware **6.9** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
+> Firmware **7.0.1** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
 
 ---
 
 ## Features
 
 - **Now playing:** cover art, title, artist, progress and seek, with an optional background tinted to the cover color.
-- **Volume screen:** while you turn the remote, a full-screen ring shows the volume and the speaker name.
+- **Volume screen:** while you turn the remote, a full-screen ring shows the volume and the speaker name. The volume button next to the cover opens a big slider with the percentage.
 - **Instant track change:** the remote knows the next 5 tracks in the queue and the previous 5 from history, and fetches their covers ahead of time. Skipping updates the screen immediately.
 - **The whole remote is a volume knob:** the gyroscope turns rotation in your hand into volume steps (configurable, 5% by default); it can be locked from the menu or with a button.
 - **Gestures:**
-  - double-tap the cover to like a track,
+  - double-tap the cover to like or unlike a track (liked tracks show a small heart on the cover),
   - swipe left/right to skip,
   - swipe up/down to change the volume,
   - shake for the next track,
@@ -31,7 +31,8 @@ No phone and no computer needed: it joins your Wi-Fi, logs in to Spotify and con
 - **Display options:** night mode, sleep timer, automatic screen rotation.
 - **Power saving:** dimming, screen-off, Wi-Fi sleep and deep sleep on battery.
 - **Built-in web panel:** every setting, OTA update, event log and crash report.
-- **Two languages:** Polish and English.
+- **Two languages:** English (default) and Polish, chosen right on the Wi-Fi setup page.
+- **Message bubble:** short messages (next, previous, added to playlist, errors) pop up in a slim bubble on the status line.
 - **5 MB cover cache** in flash (105 covers). Writes are deferred until the remote is idle, so the UI never stutters.
 
 ## Hardware

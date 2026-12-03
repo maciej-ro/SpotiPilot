@@ -33,7 +33,7 @@ window.SP_I18N = {
       "nav.download": "Pobierz",
       "nav.help": "Pomoc",
       // ---- hero
-      "hero.version_6_4_december": "<i></i>Wersja 7.0 · grudzień 2026",
+      "hero.version_6_4_december": "<i></i>Wersja 7.0.1 · grudzień 2026",
       "hero.your_music_one_hand": "Twoja muzyka.<br/><em>W jednej dłoni.</em>",
       "hero.spotipilot_standalone_spotify_connect": "SpotiPilot to samodzielny pilot do Spotify Connect na płytce z ekranem AMOLED 2,16\". Nie potrzebuje telefonu: sam łączy się z Wi-Fi i ze Spotify, pokazuje okładki, steruje każdym głośnikiem w domu, a głośność zmieniasz obrotem pilota w dłoni.",
       "hero.what_does": "Co potrafi",
@@ -375,7 +375,7 @@ window.SP_I18N = {
       "nav.download": "Download",
       "nav.help": "Help",
       // ---- hero
-      "hero.version_6_4_december": "<i></i>Version 7.0 · December 2026",
+      "hero.version_6_4_december": "<i></i>Version 7.0.1 · December 2026",
       "hero.your_music_one_hand": "Your music.<br/><em>In one hand.</em>",
       "hero.spotipilot_standalone_spotify_connect": "SpotiPilot is a standalone Spotify Connect remote built on a board with a 2.16\" AMOLED screen. No phone needed: it connects to Wi-Fi and Spotify on its own, shows album covers, controls every speaker in your home, and you change the volume by turning the remote in your hand.",
       "hero.what_does": "What it does",
