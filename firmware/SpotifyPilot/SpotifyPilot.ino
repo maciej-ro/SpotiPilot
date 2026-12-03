@@ -40,7 +40,7 @@
 #include "spotify_client.h"
 #include "i18n.h"
 
-#define FW_VERSION   "7.0.1"
+#define FW_VERSION   "7.1"
 #define AP_NAME      "Spotify-Pilot"
 #define HOSTNAME     "pilot"
 #define BOOT_BTN_PIN BSP_BOOT_BUTTON
@@ -720,10 +720,10 @@ static void send_settings(const String &msg = "", String tab = "") {
     h += String("<div class=sec><h2>") + T("Na ekranie", "On screen") + "</h2><p><small>" +
          T("Gest w lewo/prawo – następny/poprzedni utwór (zaczęty na okładce – kolejny przypięty skrót). Gest w górę/dół – głośność. Dotknięcie okładki – skróty. "
            "Przytrzymanie playlisty w menu – przypięcie do skrótów. Przytrzymanie utworu – dodanie do kolejki. "
-           "Pasek postępu – przewijanie. Menu → „Kod QR do ustawień” – adres tej strony.",
+           "Pasek postępu – przewijanie. Menu → Ustawienia → „Kod QR do ustawień” – adres tej strony.",
            "Swipe left/right – next/previous track (started on the cover – next pinned shortcut). Swipe up/down – volume. Tap the cover – shortcuts. "
            "Hold a playlist in the menu – pin it to shortcuts. Hold a track – add it to the queue. "
-           "Progress bar – seek. Menu → “Settings QR code” – address of this page.") + "</small></p></div>";
+           "Progress bar – seek. Menu → Settings → “Settings QR code” – address of this page.") + "</small></p></div>";
   }
 
   // ================= ekran: jasność, wygląd, obrót, język
@@ -1678,7 +1678,7 @@ void loop() {
   static bool scope_note = false;   // nowe uprawnienia – poproś raz o ponowne zalogowanie
   if (!scope_note && spotify_missing_scopes() && millis() > 20000) {
     scope_note = true;
-    music_note(T("Zaloguj się ponownie (Menu → Kod QR) – polubienia i historia", "Log in again (Menu → QR code) – likes and history"));
+    music_note(T("Zaloguj się ponownie (Menu → Ustawienia → Kod QR) – polubienia i historia", "Log in again (Menu → Settings → QR code) – likes and history"));
   }
 
   static uint32_t last_note = 0;

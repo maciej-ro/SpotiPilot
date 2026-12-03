@@ -97,7 +97,7 @@
     const toast = q('.toast'), ttext = q('.ttext'), finger = q('.finger');
     let ti = 0, toastT, volT, timers = [], playing = true, el = 129;
     svg.style.transition = 'transform .3s ' + E;
-    $$('.coverg,.txtg,.heart,.finger,.mrows,.volb,.hwbtn rect', dev).forEach(n => { n.style.transformBox = 'fill-box'; n.style.transformOrigin = 'center'; });
+    $$('.coverg,.txtg,.heart,.finger,.mrows,.mrows2,.volb,.hwbtn rect', dev).forEach(n => { n.style.transformBox = 'fill-box'; n.style.transformOrigin = 'center'; });
     const later = (f, ms) => timers.push(setTimeout(f, ms));
     const show = n => screens.forEach(s => { s.style.transition = 'opacity .3s'; s.style.opacity = s.dataset.s === n ? 1 : 0; });
     function flash(msg) {
@@ -137,6 +137,7 @@
     function reset() {
       timers.forEach(clearTimeout); timers = []; clearInterval(volT); svg.style.transform = '';
       q('.heart').style.opacity = 0; q('.mrows').getAnimations().forEach(a => a.cancel());
+      q('.mrows').style.opacity = 1; q('.mrows2').style.opacity = 0; q('.mtitle').textContent = t('hero.menu');
     }
     function volDemo() {
       show('vol');
@@ -193,7 +194,12 @@
           show('menu');
           q('.mrows').animate([{ transform: 'translateY(30px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 350, easing: E, fill: 'forwards' });
         }, 280);
-        later(() => q('.mrows').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-46px)' }], { duration: 700, easing: E, fill: 'forwards' }), 1700);
+        later(() => tap(220, 154), 1500);   // wejście w „Teraz gra ›”
+        later(() => {
+          q('.mrows').style.opacity = 0; q('.mtitle').textContent = t('hero.now_title');
+          const m2 = q('.mrows2'); m2.style.opacity = 1;
+          m2.animate([{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 300, easing: E });
+        }, 1750);
       } else if (g === 'hw') {
         show('play');
         const bs = $$('.hwbtn rect', dev), msg = [t('js.boot'), t('js.key'), t('js.pwr')];

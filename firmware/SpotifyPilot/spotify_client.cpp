@@ -387,7 +387,11 @@ static UINT jpg_out(JDEC *jd, void *bitmap, JRECT *r) {
 // prefetch = true: dekoduj do bufora tymczasowego i tylko zapisz do pamięci flash (okładka następnego utworu)
 static void decode_art(HTTPClient &http, Client &cli, uint32_t id, const String &url, bool prefetch = false) {
     // wczesne pobieranie tylko przy dużym zapasie RAM (41 KB bufora + margines dla ekranu i połączeń)
-    if (prefetch && (ESP.getFreeHeap() < 110000 || ESP.getMaxAllocHeap() < MUSIC_ART_SIZE * MUSIC_ART_SIZE * 2 + 8000)) return;
+    if (prefetch && (ESP.getFreeHeap() < 90000 || ESP.getMaxAllocHeap() < MUSIC_ART_SIZE * MUSIC_ART_SIZE * 2 + 8000)) {
+      static uint32_t warned = 0;
+      if (!warned || millis() - warned > 600000) { warned = millis(); diag("okladka z wyprzedzeniem: za malo RAM (%u / %u B)", ESP.getFreeHeap(), ESP.getMaxAllocHeap()); }
+      return;
+    }
     uint16_t *tmp = prefetch ? (uint16_t *)malloc(MUSIC_ART_SIZE * MUSIC_ART_SIZE * 2) : nullptr;
     if (prefetch && !tmp) return;   // za mało RAM – pobierze się zwyczajnie przy zmianie utworu
     art_dst = prefetch ? tmp : (uint16_t *)music_art_buffer();
@@ -435,9 +439,11 @@ static void decode_art(HTTPClient &http, Client &cli, uint32_t id, const String 
 }
 
 static int8_t art_plain = -1;   // -1 nie sprawdzono, 1 serwer okładek działa po zwykłym HTTP, 0 tylko HTTPS
+static uint32_t art_plain_t = 0;   // kiedy uznaliśmy, że HTTP nie działa – po 30 min spróbuj znowu
 static void fetch_art(const String &url, uint32_t id) {
   stage(5);
   // 1) szybko: zwykłe HTTP – bez zrywania szyfrowanego połączenia ze Spotify i bez dwóch nowych "uścisków" TLS
+  if (art_plain == 0 && millis() - art_plain_t > 30 * 60000UL) art_plain = -1;
   if (art_plain != 0 && url.startsWith("https://i.scdn.co/")) {
     WiFiClient plain;
     HTTPClient http;
@@ -455,9 +461,10 @@ static void fetch_art(const String &url, uint32_t id) {
       return;
     }
     http.end();
-    if (code > 0 || art_plain < 0) {   // serwer odmówił / przekierował – odtąd tylko HTTPS
+    if (code > 0) {   // serwer odmówił / przekierował – na razie tylko HTTPS (chwilowy brak odpowiedzi tego nie wyłącza)
       diag("okladka: HTTP niedostepne (%d), uzywam HTTPS", code);
       art_plain = 0;
+      art_plain_t = millis();
     }
   }
   // 2) HTTPS: zwolnij połączenie z API – drugiego TLS nie zmieścimy w RAM
@@ -484,7 +491,7 @@ static void clean_field(String &s) {
 
 static int check_liked(const String &uri);
 static void fetch_own_playlists();
-static void next_preview();
+static bool next_preview();
 static uint32_t track_wait_until = 0;   // po zmianie utworu: szybkie dopytywanie
 static String track_wait_from;
 static void skip_observe(const String &uri, const String &ctx, uint32_t pos, uint32_t dur, bool playing, const String &label);
@@ -872,7 +879,7 @@ static void fetch_playlists() {
     http.end();
     if (code < 0) tls_reset();
     diag("playlisty: HTTP %d", code);
-    music_pl_error(code == 401 || code == 403 ? T("Brak uprawnień – zaloguj się ponownie (Menu → Kod QR do ustawień)", "No permission – log in again (Menu → Settings QR code)")
+    music_pl_error(code == 401 || code == 403 ? T("Brak uprawnień – zaloguj się ponownie (Menu → Ustawienia → Kod QR)", "No permission – log in again (Menu → Settings → QR code)")
                                               : T("Nie udało się pobrać playlist", "Could not load playlists"));
     return;
   }
@@ -926,7 +933,7 @@ static void fetch_tracks(int offset, const String &pl_uri) {
     if (code < 0) tls_reset();
     diag("utwory playlisty: HTTP %d", code);
     if (liked && (code == 401 || code == 403)) {
-      music_tr_error(T("Brak uprawnień do polubionych – zaloguj się ponownie (Menu → Kod QR do ustawień).", "No permission for liked songs – log in again (Menu → Settings QR code)."));
+      music_tr_error(T("Brak uprawnień do polubionych – zaloguj się ponownie (Menu → Ustawienia → Kod QR).", "No permission for liked songs – log in again (Menu → Settings → QR code)."));
       return;
     }
     music_tr_error(code == 403 ? T("Spotify pokazuje utwory tylko z Twoich własnych playlist. Tę możesz włączyć w całości przyciskiem powyżej.", "Spotify only lists tracks of your own playlists. You can still play this one with the button above.")
@@ -1055,7 +1062,7 @@ static void do_cmd(const char *c) {
     if (code > 0) skip_body(http, code);
     http.end();
     if (code < 0) tls_reset();
-    if (code == 401 || code == 403) { music_note(T("Brak uprawnień – zaloguj się ponownie (Menu → Kod QR do ustawień)", "No permission – log in again (Menu → Settings QR code)")); return; }
+    if (code == 401 || code == 403) { music_note(T("Brak uprawnień – zaloguj się ponownie (Menu → Ustawienia → Kod QR)", "No permission – log in again (Menu → Settings → QR code)")); return; }
     if (code >= 200 && code < 300) return;
   } else if (!strcmp(c, "skips")) {   // lista często pomijanych
     if (skips_dirty) { skips_dirty = false; skip_save(); }
@@ -1213,29 +1220,55 @@ bool spotify_has_secret() { return sp_secret.length() > 0; }
 
 // ------------------------------------------------------------------ podgląd następnego utworu
 bool spotify_art_busy() { return bb_stage == 5 || bb_stage == 6; }
-static void prefetch_art(const String &url) {   // tylko zwykłym HTTP – nie zrywa szyfrowanego połączenia ze Spotify
-  if (art_plain != 1 || !url.startsWith("https://i.scdn.co/") || art_cache_has(url.c_str())) return;
-  WiFiClient plain;
+// okładka następnych utworów z wyprzedzeniem (tylko w bezczynności); false = spróbuj tę samą później
+static bool prefetch_art(const String &url) {
+  if (!url.length() || art_cache_has(url.c_str())) return true;
+  // mało RAM przy otwartym połączeniu ze Spotify: zwolnij je (pilot i tak stoi bezczynnie, połączy się na nowo)
+  if (ESP.getFreeHeap() < 100000 || ESP.getMaxAllocHeap() < MUSIC_ART_SIZE * MUSIC_ART_SIZE * 2 + 8000) tls_reset();
+  if (art_plain == 0 && millis() - art_plain_t > 30 * 60000UL) art_plain = -1;
+  if (art_plain != 0 && url.startsWith("https://i.scdn.co/")) {   // zwykłe HTTP – szybciej i mniej RAM
+    WiFiClient plain;
+    HTTPClient http;
+    http.useHTTP10(true);
+    http.setReuse(false);
+    int code = -1;
+    if (http.begin(plain, "http://" + url.substring(8))) {
+      http.setTimeout(5000);
+      code = http.GET();
+      if (code == 200) { art_plain = 1; decode_art(http, plain, 0, url, true); }
+    }
+    http.end();
+    if (code == 200) return true;
+    if (code < 0) return false;            // chwilowy brak odpowiedzi – ponów w następnym cyklu
+    art_plain = 0;                         // serwer nie chce HTTP – dalej przez HTTPS
+    art_plain_t = millis();
+  }
+  tls_reset();                             // HTTPS: jedno połączenie szyfrowane naraz
   HTTPClient http;
   http.useHTTP10(true);
-  http.setReuse(false);
-  if (http.begin(plain, "http://" + url.substring(8))) {
-    http.setTimeout(5000);
-    if (http.GET() == 200) decode_art(http, plain, 0, url, true);
+  tls_prepare();
+  bool ok = false;
+  if (http.begin(*tls, url)) {
+    http.setTimeout(6000);
+    int code = http.GET();
+    if (code == 200) { decode_art(http, *tls, 0, url, true); ok = true; }
+    else if (code > 0) ok = true;          // np. 404 – nie ponawiaj
   }
   http.end();
+  tls_reset();
+  return ok;
 }
 #define PF_N 5
 static String pf_url[PF_N];   // okładki kolejnych utworów do pobrania w tle (po jednej na cykl)
 static int pf_n = 0, pf_i = 0;
-static void next_preview() {
+static bool next_preview() {
   HTTPClient http;
   int code = request(http, "GET", "https://api.spotify.com/v1/me/player/queue");
   if (code != 200) {
     if (code > 0) skip_body(http, code);
     http.end();
     if (code < 0) tls_reset();
-    return;
+    return code == 204 || code == 404;   // błąd sieci / 429 / 5xx – spróbuj ponownie później
   }
   JsonDocument f, d;
   f["queue"][0]["name"] = true;
@@ -1275,6 +1308,7 @@ static void next_preview() {
     for (int k = 0; k < pf_n; k++) dup |= pf_url[k] == url;
     pf_url[pf_n++] = dup ? String() : url;
   }
+  return true;
 }
 
 // ------------------------------------------------------------------ "Dodaj do playlisty": tylko własne i wspólne playlisty
@@ -1554,9 +1588,11 @@ static void sp_task(void *) {
     }
     // podgląd następnego utworu (kolejka) + jego okładka do pamięci flash – "następny" pokaże się od razu
     static String next_for_uri;
-    if (cur_uri.length() && cur_uri != next_for_uri && art_shown == art_id && uxQueueMessagesWaiting(q) == 0) {
-      next_for_uri = cur_uri;
-      next_preview();
+    static uint32_t next_try_t = 0;
+    if (cur_uri.length() && cur_uri != next_for_uri && art_shown == art_id && uxQueueMessagesWaiting(q) == 0 &&
+        (!next_try_t || millis() - next_try_t > 15000)) {
+      if (next_preview()) { next_for_uri = cur_uri; next_try_t = 0; }
+      else next_try_t = millis();   // nieudane – ponów za 15 s zamiast czekać na następny utwór
       stage(0);
     }
     // okładki kolejnych utworów: po jednej na cykl, żeby nie blokować sterowania (przerywane przez polecenia)
@@ -1573,9 +1609,11 @@ static void sp_task(void *) {
       stage(0);
     }
     while (pf_i < pf_n && uxQueueMessagesWaiting(q) == 0 && !pend_url.length() && music_idle_ms() >= FLASH_IDLE_MS) {
-      String u = pf_url[pf_i++];
-      if (!u.length() || art_cache_has(u.c_str())) continue;
-      prefetch_art(u);
+      String u = pf_url[pf_i];
+      if (!u.length() || art_cache_has(u.c_str())) { pf_i++; continue; }
+      static uint8_t tries = 0;
+      stage(5);
+      if (prefetch_art(u) || ++tries >= 3) { pf_i++; tries = 0; }   // chwilowy błąd: do 3 prób
       stage(0);
       break;
     }

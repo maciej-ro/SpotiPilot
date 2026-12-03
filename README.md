@@ -7,7 +7,7 @@ No phone and no computer needed: it joins your Wi-Fi, logs in to Spotify and con
 
 **🌐 Website: [kill.ninja/SpotiPilot](https://kill.ninja/SpotiPilot/)** · [Download ZIP](https://github.com/maciej-ro/SpotiPilot/archive/refs/heads/main.zip) · [Firmware .bin](release/SpotifyPilot.bin)
 
-> Firmware **7.0.1** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
+> Firmware **7.1** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
 
 ---
 

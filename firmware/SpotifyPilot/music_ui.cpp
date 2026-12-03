@@ -59,6 +59,9 @@ static bool seeking = false;
 // menu i jego ekrany (jeden panel, jedna lista naraz – oszczędność RAM)
 enum View { V_MENU, V_PL, V_TR, V_RECENT, V_QUEUE, V_DEV, V_TIMER, V_INFO, V_ADDPL, V_SKIPS };
 static View view = V_MENU;
+// grupa menu: 0 = główne, 1 = Teraz gra, 2 = Biblioteka, 3 = Ustawienia (podmenu to też widok V_MENU)
+static int mgrp = 0;
+enum { M_NOW = 20, M_LIB = 21, M_SET = 22, M_LIKE = 15 };
 static uint32_t sleep_until = 0;     // wyłącznik czasowy (0 = wył.)
 #define DEV_MAX 10
 static String dev_id[DEV_MAX], dev_name[DEV_MAX];
@@ -231,7 +234,9 @@ static void show_view(View v, const char *title, bool use_tr, const char *loadin
 static void menu_async(void *) {
   lv_obj_clean(tr_list);
   lv_obj_clean(pl_list);
-  show_view(V_MENU, T("Menu", "Menu"), false, NULL);
+  static const char *const GT_PL[] = {"Menu", "Teraz gra", "Biblioteka", "Ustawienia"};
+  static const char *const GT_EN[] = {"Menu", "Now playing", "Library", "Settings"};
+  show_view(V_MENU, T(GT_PL[mgrp], GT_EN[mgrp]), false, NULL);
   build_menu();
 }
 // "Informacje": wersja, adres IP, Wi-Fi, bateria… (dane z programu głównego) + autor
@@ -278,6 +283,7 @@ static void open_list_async(void *v) {
   else if (w == V_SKIPS) { show_view(V_SKIPS, T("Często pomijane", "Often skipped"), false, T("Wczytuję…", "Loading…")); spotify_cmd("skips"); }
 }
 static void ev_pl_open(lv_event_t *) {   // przycisk menu na głównym ekranie
+  mgrp = 0;
   lv_obj_clear_flag(pl_box, LV_OBJ_FLAG_HIDDEN);
   lv_obj_move_foreground(pl_box);
   menu_async(NULL);
@@ -294,8 +300,9 @@ static void close_pl_box() {
 }
 static void ev_pl_close(lv_event_t *) {
   if (view == V_TR) show_tracks_view(false);   // z utworów wróć do listy playlist
+  else if (view == V_MENU && mgrp) { mgrp = 0; lv_async_call(menu_async, NULL); }   // z podmenu do menu głównego
   else if (view == V_MENU) close_pl_box();
-  else lv_async_call(menu_async, NULL);        // z pozostałych ekranów wróć do menu
+  else lv_async_call(menu_async, NULL);        // z pozostałych ekranów wróć do grupy, z której weszliśmy
 }
 static void ev_pl_gesture(lv_event_t *e) {
   if (lv_indev_get_gesture_dir(lv_indev_active()) == LV_DIR_RIGHT) ev_pl_close(e);
@@ -413,6 +420,10 @@ static String menu_label(int a) {
     case 11: return T("Dodaj do playlisty", "Add to playlist");
     case 12: return T("Często pomijane", "Often skipped");
     case 14: return T("Radio: ", "Radio: ") + cur_artist_name;
+    case M_NOW: return cur_title.length() ? String(T("Teraz gra: ", "Now playing: ")) + cur_title : String(T("Teraz gra", "Now playing"));
+    case M_LIB: return T("Biblioteka", "Library");
+    case M_SET: return T("Ustawienia", "Settings");
+    case M_LIKE: return liked == 1 ? T("Usuń z polubionych", "Remove from Liked Songs") : T("Dodaj do polubionych", "Add to Liked Songs");
     case 13: return String(T("Pokrętło głośności: ", "Volume dial: ")) + (twist_get_cb && twist_get_cb() ? T("włączone", "on") : T("zablokowane", "locked"));
   }
   return "";
@@ -428,6 +439,17 @@ static void ev_menu(lv_event_t *e) {
     if (m) snprintf(t, sizeof(t), T("Pauza za %d min", "Pause in %d min"), m); else strcpy(t, T("Wyłącznik czasowy wyłączony", "Sleep timer off"));
     toast(t);
     lv_async_call(menu_async, NULL);
+    return;
+  }
+  if (a == M_NOW || a == M_LIB || a == M_SET) { mgrp = a - M_NOW + 1; lv_async_call(menu_async, NULL); return; }
+  if (a == M_LIKE) {
+    if (liked < 0) return;
+    liked = !liked;
+    like_cmd_t = millis();
+    like_badge_update();
+    spotify_cmd("like");
+    toast(liked ? T("Dodano do polubionych", "Added to Liked Songs") : T("Usunięto z polubionych", "Removed from Liked Songs"));
+    lv_label_set_text(lv_obj_get_child(b, 0), menu_label(a).c_str());
     return;
   }
   if (a == 10) { lv_async_call(open_list_async, (void *)(intptr_t)V_INFO); return; }
@@ -477,13 +499,28 @@ static void build_menu() {
     }
     return;
   }
-  static const int ORDER[] = {7, 8, 14, 11, 0, 1, 2, 3, 4, 5, 6, 13, 12, 9, 10};   // bieżący utwór (album, wykonawca, dodaj) na górze
-  for (int i : ORDER) {
-    if ((i == 7 && !cur_album_name.length()) || ((i == 8 || i == 14) && !cur_artist_name.length()) || (i == 11 && liked < 0) || (i == 13 && !twist_get_cb)) continue;
-    lv_obj_t *b = row_btn(pl_list, 68, i == 7 || i == 8 || i == 11 || i == 14 ? 0x14301F : 0x1C1C1E);
+  // menu w grupach: najpierw krótka lista, dodatkowe opcje dopiero po wejściu w grupę
+  static const int G_MAIN[] = {M_NOW, M_LIB, 3, M_SET, 10, -1};
+  static const int G_NOW[] = {7, 8, 14, 11, M_LIKE, 6, 5, 4, -1};   // bieżący utwór + odtwarzanie
+  static const int G_LIB[] = {0, 1, 2, 12, -1};
+  static const int G_SET[] = {13, 9, -1};
+  static const int *const G[] = {G_MAIN, G_NOW, G_LIB, G_SET};
+  for (const int *p = G[mgrp]; *p >= 0; p++) {
+    int i = *p;
+    if ((i == 7 && !cur_album_name.length()) || ((i == 8 || i == 14) && !cur_artist_name.length()) || ((i == 11 || i == M_LIKE) && liked < 0) || (i == 13 && !twist_get_cb)) continue;
+    bool grp = i == M_NOW || i == M_LIB || i == M_SET;
+    bool track = i == M_NOW || i == 7 || i == 8 || i == 11 || i == 14 || i == M_LIKE;   // dotyczy bieżącego utworu – zielone tło
+    lv_obj_t *b = row_btn(pl_list, 68, track ? 0x14301F : 0x1C1C1E);
     lv_obj_set_user_data(b, (void *)(intptr_t)i);
     lv_obj_add_event_cb(b, ev_menu, LV_EVENT_CLICKED, NULL);
-    row_text(b, menu_label(i).c_str(), i < 4 || i == 7 || i == 8 || i == 14 ? COL_TEXT : COL_DIM, 0);
+    row_text(b, menu_label(i).c_str(), COL_TEXT, 0, grp ? 340 : 390);
+    if (grp) {   // strzałka: ta pozycja otwiera podmenu
+      lv_obj_t *ar = lv_label_create(b);
+      lv_obj_set_style_text_font(ar, &lv_font_montserrat_32, 0);
+      lv_obj_set_style_text_color(ar, lv_color_hex(0x6E6E73), 0);
+      lv_label_set_text(ar, LV_SYMBOL_RIGHT);
+      lv_obj_align(ar, LV_ALIGN_RIGHT_MID, 0, 0);
+    }
   }
 }
 
@@ -1548,7 +1585,7 @@ void music_pl_end(int count) {
   Lock l;
   if (!l.ok || !view_is(V_PL)) return;
   if (count == 0) {
-    lv_label_set_text(pl_info, T("Brak playlist. Jeśli masz prywatne – zaloguj się ponownie na stronie ustawień (Menu → Kod QR do ustawień).", "No playlists. If you have private ones, log in again on the settings page (Menu → Settings QR code)."));
+    lv_label_set_text(pl_info, T("Brak playlist. Jeśli masz prywatne – zaloguj się ponownie na stronie ustawień (Menu → Ustawienia → Kod QR).", "No playlists. If you have private ones, log in again on the settings page (Menu → Settings → QR code)."));
     lv_obj_clear_flag(pl_info, LV_OBJ_FLAG_HIDDEN);
   } else {
     lv_obj_add_flag(pl_info, LV_OBJ_FLAG_HIDDEN);

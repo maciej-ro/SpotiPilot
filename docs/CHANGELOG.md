@@ -1,6 +1,11 @@
 # Changelog
 
-## 7.0.1 · December 2026 · current
+## 7.1 · December 2026 · current
+
+- **Tidier menu.** The top level has five rows: **Now playing ›**, **Library ›**, **Devices**, **Settings ›** and **About**. Track options (album, artist, radio, add to playlist, like/unlike) and playback options (shuffle, repeat, sleep timer) live under *Now playing*; playlists, recently played, queue and often skipped under *Library*; the volume dial lock and the settings QR code under *Settings*. Back returns one level up.
+- **Covers of upcoming tracks load reliably again.** A single timeout of the cover server no longer switched cover prefetching off until a restart; prefetch now falls back to HTTPS, frees the Spotify connection when RAM is short, retries failed downloads, and re-reads the queue if it could not be loaded.
+
+## 7.0.1 · December 2026
 
 - The message bubble now looks like the one in the website demo: a slim, wide pill sitting on the status line, between the Wi-Fi bars and the battery.
 - **Liked tracks show a small green heart** in the bottom-right corner of the cover.
