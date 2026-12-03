@@ -1,6 +1,13 @@
 # Changelog
 
-## 6.8 · December 2026 · current
+## 6.9 · December 2026 · current
+
+- **“Often skipped” fixed and extended.** A skip is now detected from Spotify's playback state (the track changed within the first 30 s, same playlist, not a “previous” or a track you picked), so skips made on the phone, computer or speaker count too.
+- Liked Songs count as well; *Remove* takes such a track out of Liked Songs.
+- No more double counting when “next” is pressed twice quickly; tracks show up after the first skip.
+- Skip statistics are written to flash only while the remote is idle.
+
+## 6.8 · December 2026
 
 - **Artist radio:** Menu → *Radio: <artist>* plays all of the current artist's tracks shuffled; when they run out, Spotify continues with similar music if **Autoplay** is on in the Spotify app. (Spotify's own artist radio, recommendations, related artists and artist top tracks are no longer available to development-mode Web API apps.)
 

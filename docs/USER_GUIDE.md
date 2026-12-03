@@ -1,6 +1,6 @@
 # SpotiPilot – User guide
 
-This guide covers firmware **6.8**. Names of screens and buttons are given as they appear in the English UI. The remote and its web panel can also be switched to Polish.
+This guide covers firmware **6.9**. Names of screens and buttons are given as they appear in the English UI. The remote and its web panel can also be switched to Polish.
 
 ## Contents
 
@@ -116,7 +116,7 @@ Further down:
 - **Shuffle** and **Repeat:** toggle in place.
 - **Volume dial: on / locked:** turns the turn-the-remote volume control on or off, so the volume does not change when you carry or put the remote down.
 - **Sleep timer:** pause after 15, 30, 45, 60 or 90 minutes.
-- **Often skipped:** playlist tracks you skipped within the first 30 s. Remove them from the playlist with one tap.
+- **Often skipped:** tracks from your playlists and Liked Songs that were skipped within the first 30 s, whether you skipped on the remote, your phone, a computer or a speaker. Going back, picking another track yourself or switching playlists does not count. *Remove* takes the track off that playlist (or out of Liked Songs); holding a row forgets it. Only playlists you own can be edited.
 - **Settings QR code:** opens the web panel on your phone.
 - **About:** version, IP address, Wi-Fi, memory, screen frame time, author.
 

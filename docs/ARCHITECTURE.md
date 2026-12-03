@@ -66,7 +66,7 @@ The UI and the Spotify task share data through small locked structures. UI callb
 | NVS `cv` | Wi-Fi networks, fast-connect data |
 | NVS `sp` | Spotify app credentials, refresh and access token |
 | NVS `ui` | UI settings, language, buttons, alarm, night mode… |
-| NVS `skips` | “Often skipped” statistics |
+| NVS `skips` | “Often skipped” statistics (24 entries, written while idle) |
 | RTC memory | Event log, 24 h battery history (survive deep sleep and restart) |
 | `coredump` partition | Last crash summary |
 | `covers` partition | Cover cache |

@@ -1990,12 +1990,12 @@ void music_skip_end(int count) {
   Lock l;
   if (!l.ok || !view_is(V_SKIPS)) return;
   if (!count) {
-    lv_label_set_text(pl_info, T("Nic tu jeszcze nie ma. Pilot zapamiętuje utwory z playlist, które przeskakujesz w pierwszych 30 s – pojawią się tu po 2 razach.",
-                                 "Nothing here yet. The remote remembers playlist tracks you skip within the first 30 s – they show up here after 2 skips."));
+    lv_label_set_text(pl_info, T("Nic tu jeszcze nie ma. Pilot zapamiętuje utwory z playlist i Polubionych przeskoczone w pierwszych 30 s – także na telefonie czy komputerze.",
+                                 "Nothing here yet. The remote remembers playlist and Liked Songs tracks skipped within the first 30 s – also on your phone or computer."));
     lv_obj_clear_flag(pl_info, LV_OBJ_FLAG_HIDDEN);
   } else {
     lv_obj_add_flag(pl_info, LV_OBJ_FLAG_HIDDEN);
-    toast(T("„Usuń” – wyrzuca z playlisty · przytrzymaj wiersz – zapomnij", "“Remove” – takes it off the playlist · hold the row – forget"));
+    toast(T("„Usuń” – wyrzuca z playlisty lub Polubionych · przytrzymaj wiersz – zapomnij", "“Remove” – takes it off the playlist or Liked Songs · hold the row – forget"));
   }
 }
 

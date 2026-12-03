@@ -7,7 +7,7 @@ No phone and no computer needed: it joins your Wi-Fi, logs in to Spotify and con
 
 **🌐 Website: [kill.ninja/SpotiPilot](https://kill.ninja/SpotiPilot/)** · [Download ZIP](https://github.com/maciej-ro/SpotiPilot/archive/refs/heads/main.zip) · [Firmware .bin](release/SpotifyPilot.bin)
 
-> Firmware **6.8** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
+> Firmware **6.9** · Arduino-ESP32 3.3 · LVGL 9 · by **Maciej Rogacki**
 
 ---
 
@@ -25,7 +25,7 @@ No phone and no computer needed: it joins your Wi-Fi, logs in to Spotify and con
   - pick the remote up to wake it.
 - **Artist radio:** the current artist's tracks shuffled, then similar music via Spotify Autoplay.
 - **Library:** playlists, Liked Songs, recently played, queue, add to queue, add to your own playlists, device picker, shuffle and repeat.
-- **Often skipped:** the remote remembers playlist tracks you skip within 30 s, so you can remove them with one tap.
+- **Often skipped:** the remote remembers playlist and Liked Songs tracks skipped within 30 s, on any device, so you can remove them with one tap.
 - **Music alarm:** days, time, playlist and speaker, a volume fade-in and a 9-minute snooze.
 - **Clock with weather (Open-Meteo):** shown instead of a black screen, and optionally during playback.
 - **Display options:** night mode, sleep timer, automatic screen rotation.
@@ -78,7 +78,7 @@ Full walkthrough: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
 ```
 firmware/SpotifyPilot/   Arduino sketch (open SpotifyPilot.ino)
 firmware/lv_conf.h       LVGL configuration used for the build
-release/                 Ready-to-flash binaries for 6.8 + SHA256SUMS.txt
+release/                 Ready-to-flash binaries for 6.9 + SHA256SUMS.txt
 tools/                   Windows scripts (flashing, publishing) + FTP loader page
 website/                 Project website (HTML5, PL/EN, easy to add languages)
 docs/                    Documentation

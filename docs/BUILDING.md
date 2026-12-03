@@ -4,7 +4,7 @@
 
 ### Ready binaries
 
-The [`release/`](../release/) folder holds the 6.8 build:
+The [`release/`](../release/) folder holds the 6.9 build:
 
 | File | Offset |
 |---|---|
@@ -44,7 +44,7 @@ Once SpotiPilot is installed, open the web panel, go to **Update**, choose `Spot
 
 ### Toolchain
 
-| Component | Version used for 6.8 |
+| Component | Version used for 6.9 |
 |---|---|
 | Arduino IDE 2.x or arduino-cli | — |
 | Board package **esp32 by Espressif** | 3.3.3 |

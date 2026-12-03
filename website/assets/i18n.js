@@ -33,7 +33,7 @@ window.SP_I18N = {
       "nav.download": "Pobierz",
       "nav.help": "Pomoc",
       // ---- hero
-      "hero.version_6_4_december": "<i></i>Wersja 6.8 · grudzień 2026",
+      "hero.version_6_4_december": "<i></i>Wersja 6.9 · grudzień 2026",
       "hero.your_music_one_hand": "Twoja muzyka.<br/><em>W jednej dłoni.</em>",
       "hero.spotipilot_standalone_spotify_connect": "SpotiPilot to samodzielny pilot do Spotify Connect na płytce z ekranem AMOLED 2,16\". Nie potrzebuje telefonu: sam łączy się z Wi-Fi i ze Spotify, pokazuje okładki, steruje każdym głośnikiem w domu, a głośność zmieniasz obrotem pilota w dłoni.",
       "hero.what_does": "Co potrafi",
@@ -88,7 +88,7 @@ window.SP_I18N = {
       "features.sleep_timer": "Wyłącznik czasowy",
       "features.pause_after_15_30": "Pauza po 15, 30, 45, 60 lub 90 minutach. Przydaje się przy zasypianiu przy muzyce.",
       "features.often_skipped": "Często pomijane",
-      "features.remote_remembers_playlist_tracks": "Pilot zapamiętuje utwory z playlist pomijane w pierwszych 30 s. Jednym dotknięciem usuniesz je z playlisty.",
+      "features.remote_remembers_playlist_tracks": "Pilot zapamiętuje utwory z playlist i Polubionych przeskoczone w pierwszych 30 s, także na telefonie czy komputerze. Jednym dotknięciem usuniesz je z playlisty.",
       "features.battery_standby": "Bateria i czuwanie",
       "features.dimming_screen_off_wi": "Przyciemnianie, wygaszanie, uśpienie Wi-Fi przy zgaszonym ekranie i głęboki sen. Podniesienie pilota budzi ekran.",
       // ---- controls
@@ -264,6 +264,8 @@ window.SP_I18N = {
       "versions.what_changed": "Co się zmieniało",
       "versions.project_started_as_voice": "Projekt zaczynał jako asystent głosowy. Z czasem stał się pełnym pilotem Spotify.",
       "versions.december_2026_current": "grudzień 2026 · aktualna",
+      "versions.v69_skips": "„Często pomijane” działa dla przeskoków z każdego urządzenia i dla Polubionych, bez podwójnego liczenia",
+      "versions.v68_r": "radio artysty",
       "versions.v68_radio": "Radio artysty w menu: wszystkie utwory wykonawcy losowo, potem podobna muzyka (Autoodtwarzanie Spotify)",
       "versions.v67_lock": "blokada pokrętła",
       "versions.v67_dial_lock": "Blokada pokrętła głośności w menu pilota i jako akcja przycisku",
@@ -330,7 +332,7 @@ window.SP_I18N = {
       "help.remote_froze_restarted": "Pilot się zawiesił albo zrestartował",
       "help.log_tab_has_event": "W zakładce Dziennik jest historia zdarzeń, a w zakładce Aktualizacja raport awarii z ostatnim powodem restartu. Wyślij go autorowi razem z numerem wersji.",
       // ---- footer
-      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · wersja 6.8",
+      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · wersja 6.9",
       "footer.independent_project_not_affiliated": "Projekt niezależny, niezwiązany ze Spotify AB. „Spotify” jest znakiem towarowym Spotify AB.",
       // ---- js
       "js.paused": "Pauza",
@@ -365,7 +367,7 @@ window.SP_I18N = {
       "nav.download": "Download",
       "nav.help": "Help",
       // ---- hero
-      "hero.version_6_4_december": "<i></i>Version 6.8 · December 2026",
+      "hero.version_6_4_december": "<i></i>Version 6.9 · December 2026",
       "hero.your_music_one_hand": "Your music.<br/><em>In one hand.</em>",
       "hero.spotipilot_standalone_spotify_connect": "SpotiPilot is a standalone Spotify Connect remote built on a board with a 2.16\" AMOLED screen. No phone needed: it connects to Wi-Fi and Spotify on its own, shows album covers, controls every speaker in your home, and you change the volume by turning the remote in your hand.",
       "hero.what_does": "What it does",
@@ -420,7 +422,7 @@ window.SP_I18N = {
       "features.sleep_timer": "Sleep timer",
       "features.pause_after_15_30": "Pause after 15, 30, 45, 60 or 90 minutes. Handy when falling asleep to music.",
       "features.often_skipped": "Often skipped",
-      "features.remote_remembers_playlist_tracks": "The remote remembers playlist tracks you skip within the first 30 s. One tap removes them from the playlist.",
+      "features.remote_remembers_playlist_tracks": "The remote remembers playlist and Liked Songs tracks skipped within the first 30 s, also on your phone or computer. One tap removes them.",
       "features.battery_standby": "Battery and standby",
       "features.dimming_screen_off_wi": "Dimming, screen-off, Wi-Fi sleep while the screen is off, and deep sleep. Picking the remote up wakes the screen.",
       // ---- controls
@@ -596,6 +598,8 @@ window.SP_I18N = {
       "versions.what_changed": "What changed",
       "versions.project_started_as_voice": "The project started as a voice assistant. Over time it became a full Spotify remote.",
       "versions.december_2026_current": "December 2026 · current",
+      "versions.v69_skips": "“Often skipped” works for skips from any device and for Liked Songs, without double counting",
+      "versions.v68_r": "artist radio",
       "versions.v68_radio": "Artist radio in the menu: all of the artist's tracks shuffled, then similar music (Spotify Autoplay)",
       "versions.v67_lock": "dial lock",
       "versions.v67_dial_lock": "Volume dial lock in the remote's menu and as a button action",
@@ -662,7 +666,7 @@ window.SP_I18N = {
       "help.remote_froze_restarted": "The remote froze or restarted",
       "help.log_tab_has_event": "The Log tab has the event history and the Update tab has a crash report with the last restart reason. Send it to the author together with the version number.",
       // ---- footer
-      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · version 6.8",
+      "footer.spotipilot_by_maciej_rogacki": "<b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh=\"repo\" href=\"#\" rel=\"noopener\" target=\"_blank\">GitHub</a> · version 6.9",
       "footer.independent_project_not_affiliated": "An independent project, not affiliated with Spotify AB. “Spotify” is a trademark of Spotify AB.",
       // ---- js
       "js.paused": "Paused",

@@ -487,7 +487,9 @@ static void fetch_own_playlists();
 static void next_preview();
 static uint32_t track_wait_until = 0;   // po zmianie utworu: szybkie dopytywanie
 static String track_wait_from;
-static void skip_note();
+static void skip_observe(const String &uri, const String &ctx, uint32_t pos, uint32_t dur, bool playing, const String &label);
+static volatile bool skips_dirty = false;   // zapis do NVS dopiero w bezczynności (kasowanie flasha zatrzymuje ekran)
+static uint32_t sk_ignore_until = 0;       // po naszych "poprzedni"/"graj X" zmiana utworu to nie pominięcie
 static void skip_list();
 static bool skip_load();
 static void skip_save();
@@ -583,6 +585,7 @@ static int poll() {
   String uri = item["uri"] | "";
   cur_ctx = doc["context"]["uri"] | "";
   cur_pos = doc["progress_ms"] | 0UL;
+  skip_observe(uri, cur_ctx, cur_pos, item["duration_ms"] | 0UL, st_playing, title + (artist.length() ? " – " + artist : String("")));
   cur_album = item["album"]["uri"] | "";
   cur_artist = item["artists"][0]["uri"] | "";
   String album = item["album"]["name"] | "";
@@ -966,7 +969,12 @@ static void fetch_tracks(int offset, const String &pl_uri) {
 static void do_cmd(const char *c) {
   static const char *const CHANGES[] = {"next", "prev", "pl:", "plpos:", "uri:", "album", "artist", "radio", "alarm", "xfer:"};
   for (const char *p : CHANGES)
-    if (!strncmp(c, p, strlen(p))) { track_wait_from = cur_uri; track_wait_until = millis() + 4000; break; }
+    if (!strncmp(c, p, strlen(p))) {
+      track_wait_from = cur_uri;
+      track_wait_until = millis() + 4000;
+      if (strcmp(c, "next")) sk_ignore_until = millis() + 6000;
+      break;
+    }
   // kilka gestów głośności pod rząd – wykonaj tylko ostatni
   if (!strncmp(c, "vol", 3)) {
     char nx[64];
@@ -987,7 +995,6 @@ static void do_cmd(const char *c) {
       if (id.length()) code = simple("PUT", "/play?device_id=" + id);
     }
   } else if (!strcmp(c, "next")) {
-    skip_note();   // pominięty w pierwszych 30 s utwór z playlisty -> statystyka
     code = simple("POST", "/next");
   } else if (!strcmp(c, "prev")) {
     code = simple("POST", "/previous");
@@ -1051,12 +1058,19 @@ static void do_cmd(const char *c) {
     if (code == 401 || code == 403) { music_note(T("Brak uprawnień – zaloguj się ponownie (Menu → Kod QR do ustawień)", "No permission – log in again (Menu → Settings QR code)")); return; }
     if (code >= 200 && code < 300) return;
   } else if (!strcmp(c, "skips")) {   // lista często pomijanych
+    if (skips_dirty) { skips_dirty = false; skip_save(); }
     skip_list();
     return;
   } else if (!strncmp(c, "rmskip:", 7) || !strncmp(c, "unskip:", 7)) {   // usuń z playlisty / zapomnij
     int k = atoi(c + 7);
     if (!skip_load() || k < 0 || k >= SK_N || !skips[k].n) return;
-    if (c[0] == 'r') {
+    if (c[0] == 'r' && skips[k].pl[0] == '*') {   // z Polubionych: usuń z biblioteki
+      String u = String("spotify:track:") + skips[k].tr;
+      code = api("DELETE", "/me/library?uris=" + enc_uri(u));
+      if (code < 200 || code >= 300) return;
+      if (u == cur_uri) cur_liked = 0;
+      ev_log(T("Usunięto z Polubionych: %s", "Removed from Liked Songs: %s"), skips[k].name);
+    } else if (c[0] == 'r') {
       HTTPClient http;
       code = request(http, "DELETE", String("https://api.spotify.com/v1/playlists/") + skips[k].pl + "/items",
                      String("{\"items\":[{\"uri\":\"spotify:track:") + skips[k].tr + "\"}]}", "application/json");
@@ -1310,12 +1324,15 @@ static void skip_save() {
   p.putBytes("t", skips, SK_N * sizeof(SkipEnt));
   p.end();
 }
-// "następny" w pierwszych 30 s utworu z playlisty = pominięcie
-static void skip_note() {
-  bool counts = st_playing && cur_uri.startsWith("spotify:track:") && cur_ctx.startsWith("spotify:playlist:") && cur_pos < 30000;
-  cur_pos = 0xFFFFFFFF;   // kolejne "następny" przed odczytem stanu dotyczy już innego utworu
-  if (!counts || !skip_load()) return;
-  String tr = cur_uri.substring(14), pl = cur_ctx.substring(17);
+// Pominięcie = Spotify przeszedł do innego utworu z tej samej playlisty (albo Polubionych), zanim minęło 30 s,
+// i nie było to nasze "poprzedni" / "graj X". Działa dla przeskoków z pilota, telefonu, komputera i głośnika.
+static bool skip_ctx_ok(const String &ctx) {
+  return ctx.startsWith("spotify:playlist:") || ctx.indexOf(":collection") > 0;   // playlista albo Polubione
+}
+static void skip_track(const String &uri, const String &ctx, const String &label) {
+  if (!uri.startsWith("spotify:track:") || !skip_ctx_ok(ctx) || !skip_load()) return;
+  String tr = uri.substring(14);
+  String pl = ctx.startsWith("spotify:playlist:") ? ctx.substring(17) : String("*");   // "*" = Polubione
   int k = -1, low = 0;
   for (int i = 0; i < SK_N; i++) {
     if (skips[i].n && tr == skips[i].tr && pl == skips[i].pl) { k = i; break; }
@@ -1326,16 +1343,35 @@ static void skip_note() {
     memset(&skips[k], 0, sizeof(SkipEnt));
     strlcpy(skips[k].tr, tr.c_str(), sizeof(skips[k].tr));
     strlcpy(skips[k].pl, pl.c_str(), sizeof(skips[k].pl));
-    strlcpy(skips[k].name, cur_label.c_str(), sizeof(skips[k].name));
+    size_t n = label.length() < sizeof(skips[k].name) - 1 ? label.length() : sizeof(skips[k].name) - 1;
+    while (n > 0 && n < label.length() && ((uint8_t)label[n] & 0xC0) == 0x80) n--;   // nie tnij znaku UTF-8
+    memcpy(skips[k].name, label.c_str(), n);
+    skips[k].name[n] = 0;
   }
   if (skips[k].n < 255) skips[k].n++;
-  skip_save();
+  skips_dirty = true;
+  diag("pominięto: %s (%d×)", skips[k].name, skips[k].n);
+}
+static void skip_observe(const String &uri, const String &ctx, uint32_t pos, uint32_t dur, bool playing, const String &label) {
+  static String s_uri, s_ctx, s_label, s_before;
+  static uint32_t s_pos = 0, s_dur = 0, s_t = 0;
+  static bool s_play = false;
+  if (!uri.length()) return;
+  if (s_uri.length() && uri != s_uri) {
+    uint32_t est = s_pos + (s_play ? millis() - s_t : 0);   // pozycja poprzedniego utworu w chwili zmiany
+    bool own = (int32_t)(millis() - sk_ignore_until) < 0;   // nasze "poprzedni" / "graj X"
+    bool back = uri == s_before;                            // cofnięcie do wcześniejszego utworu
+    if (!own && !back && s_play && ctx == s_ctx && est < 30000 && s_dur > 45000) skip_track(s_uri, s_ctx, s_label);
+    s_before = s_uri;
+  }
+  s_uri = uri; s_ctx = ctx; s_label = label;
+  s_pos = pos; s_dur = dur; s_t = millis(); s_play = playing;
 }
 static void skip_list() {
   if (!skip_load()) return;
   music_skip_begin();
   int n = 0;
-  for (int cnt = 255; cnt >= 2; cnt--)   // od najczęściej pomijanych; liczy się od 2 razy
+  for (int cnt = 255; cnt >= 1; cnt--)   // od najczęściej pomijanych
     for (int i = 0; i < SK_N; i++)
       if (skips[i].n == cnt) { music_skip_add(i, skips[i].name, cnt); n++; }
   music_skip_end(n);
@@ -1525,6 +1561,10 @@ static void sp_task(void *) {
     }
     // okładki kolejnych utworów: po jednej na cykl, żeby nie blokować sterowania (przerywane przez polecenia)
     // zaległy zapis pokazanej okładki – tylko w bezczynności i tylko jeśli bufor nadal ją zawiera
+    if (skips_dirty && uxQueueMessagesWaiting(q) == 0 && music_idle_ms() >= FLASH_IDLE_MS) {
+      skips_dirty = false;
+      skip_save();
+    }
     if (pend_url.length() && uxQueueMessagesWaiting(q) == 0 && music_idle_ms() >= FLASH_IDLE_MS) {
       stage(5);   // ekran nie podmieni bufora w trakcie zapisu
       if (music_art_shown_is(pend_url.c_str()) && !art_cache_has(pend_url.c_str()))
