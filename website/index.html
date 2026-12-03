@@ -7,7 +7,7 @@
 <meta content='SpotiPilot – samodzielny pilot Spotify Connect z ekranem AMOLED 2,16" na płytce Waveshare ESP32-C6. Autor: Maciej Rogacki.' data-i18n-attr="content:meta.spotipilot_standalone_spotify_connect" name="description"/>
 <meta content="#0f0f10" name="theme-color"/>
 <link href="assets/logo.svg" rel="icon" type="image/svg+xml"/>
-<link href="assets/style.css?v=6.9.0" rel="stylesheet"/>
+<link href="assets/style.css?v=7.0.0" rel="stylesheet"/>
 
 
 </head>
@@ -35,7 +35,7 @@
 <header class="hero" id="top">
 <div class="wrap">
 <div>
-<span class="pill" data-i18n="hero.version_6_4_december"><i></i>Wersja 6.9 · grudzień 2026</span>
+<span class="pill" data-i18n="hero.version_6_4_december"><i></i>Wersja 7.0 · grudzień 2026</span>
 <h1 data-i18n="hero.your_music_one_hand">Twoja muzyka.<br/><em>W jednej dłoni.</em></h1>
 <p class="lead" data-i18n="hero.spotipilot_standalone_spotify_connect">SpotiPilot to samodzielny pilot do Spotify Connect na płytce z ekranem AMOLED 2,16". Nie potrzebuje telefonu: sam łączy się z Wi-Fi i ze Spotify, pokazuje okładki, steruje każdym głośnikiem w domu, a głośność zmieniasz obrotem pilota w dłoni.</p>
 <div class="btns">
@@ -92,8 +92,8 @@
 </g>
 <g class="menub"><circle cx="112" cy="166" fill="#163d25" r="22"></circle>
 <g fill="#1DB954"><rect height="5.5" rx="1.2" width="9" x="101" y="156"></rect><rect height="5.5" rx="1.2" width="10" x="113" y="156"></rect><rect height="5.5" rx="1.2" width="9" x="101" y="163.5"></rect><rect height="5.5" rx="1.2" width="10" x="113" y="163.5"></rect><rect height="5.5" rx="1.2" width="9" x="101" y="171"></rect><rect height="5.5" rx="1.2" width="10" x="113" y="171"></rect></g></g>
-<circle class="likebg" cx="328" cy="166" fill="#2c2c2e" r="22"></circle>
-<path class="likeic" d="M328 176c-9-6-13-10-13-15a6 6 0 0 1 13-2 6 6 0 0 1 13 2c0 5-4 9-13 15z" fill="#d0d0d0"></path>
+<g class="volb"><circle cx="328" cy="166" fill="#1c1c1e" r="22"></circle>
+<path d="M317 161h5l7-6v22l-7-6h-5z" fill="#fff"></path><path d="M333 160a7 7 0 0 1 0 12M336 156a12 12 0 0 1 0 20" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.2"></path></g>
 <!-- tytuł -->
 <g class="txtg">
 <text class="stitle" data-i18n="hero.night_drive" fill="#fff" font-size="21" font-weight="800" text-anchor="middle" x="220" y="245">Nocna jazda</text>
@@ -119,6 +119,16 @@
 <circle class="varc" cx="220" cy="245" fill="none" r="132" stroke="#1DB954" stroke-dasharray="829" stroke-dashoffset="315" stroke-linecap="round" stroke-width="12" transform="rotate(-90 220 245)"></circle>
 <text class="vnum" fill="#fff" font-size="60" font-weight="800" text-anchor="middle" x="220" y="258">62%</text>
 <text data-i18n="hero.turn_remote_your_hand" fill="#a1a1a6" font-size="14" text-anchor="middle" x="220" y="290">obróć pilota w dłoni</text>
+</g>
+<!-- 2b: przycisk głośności – duży suwak i procent -->
+<g class="screen-demo" data-s="vslider" style="opacity:0">
+<text class="vsdev" data-i18n="hero.vs_device" fill="#a1a1a6" font-size="14" text-anchor="middle" x="220" y="122">Głośnik w salonie</text>
+<text class="vsnum" fill="#fff" font-size="76" font-weight="800" text-anchor="middle" x="220" y="236">48%</text>
+<rect fill="#2c2c2e" height="34" rx="17" width="272" x="84" y="262"></rect>
+<rect class="vsfill" fill="#1DB954" height="34" rx="17" width="140" x="84" y="262"></rect>
+<circle class="vsknob" cx="207" cy="279" fill="#fff" r="14"></circle>
+<circle cx="170" cy="346" fill="#1c1c1e" r="22"></circle><rect fill="#fff" height="3.5" rx="1.5" width="16" x="162" y="344.2"></rect>
+<circle cx="270" cy="346" fill="#1c1c1e" r="22"></circle><rect fill="#fff" height="3.5" rx="1.5" width="16" x="262" y="344.2"></rect><rect fill="#fff" height="16" rx="1.5" width="3.5" x="268.2" y="338"></rect>
 </g>
 <!-- 3: zegar + pogoda -->
 <g class="screen-demo" data-s="clock" style="opacity:0">
@@ -171,7 +181,8 @@
 <button class="gb on" data-g="play"><span class="gi">▶</span><div><b data-i18n="controls.tap_button">Dotknij przycisku</b><span data-i18n="controls.play_pause_previous_next">Odtwórz / pauza, poprzedni, następny</span></div></button>
 <button class="gb" data-g="next"><span class="gi">⇠</span><div><b data-i18n="controls.swipe_left_right">Przesuń w lewo / w prawo</b><span data-i18n="controls.next_previous_track">Następny / poprzedni utwór</span></div></button>
 <button class="gb" data-g="vol"><span class="gi">↻</span><div><b data-i18n="controls.turn_remote_your_hand">Obróć pilota w dłoni</b><span data-i18n="controls.volume_up_down_ring">Głośność w górę / w dół (pierścień na ekranie)</span></div></button>
-<button class="gb" data-g="like"><span class="gi">♥</span><div><b data-i18n="controls.heart_double_tap_cover">Serce albo dwa razy okładka</b><span data-i18n="controls.add_liked_songs_with">Dodaj do polubionych – z animacją serca</span></div></button>
+<button class="gb" data-g="vslider"><span class="gi">🔊</span><div><b data-i18n="controls.vol_button">Przycisk głośności</b><span data-i18n="controls.vol_button_desc">Duży suwak i procent – przeciągnij albo − / +</span></div></button>
+<button class="gb" data-g="like"><span class="gi">♥</span><div><b data-i18n="controls.heart_double_tap_cover">Dwa razy okładka</b><span data-i18n="controls.add_liked_songs_with">Dodaj do polubionych – z animacją serca</span></div></button>
 <button class="gb" data-g="menu"><span class="gi">☰</span><div><b data-i18n="controls.green_menu_button">Zielony przycisk menu</b><span data-i18n="controls.album_artist_current_track">Album i wykonawca bieżącego utworu, playlisty, kolejka…</span></div></button>
 <button class="gb" data-g="hw"><span class="gi">⏏</span><div><b data-i18n="controls.buttons_top">Przyciski na górze</b><span data-i18n="controls.boot_key_pwr_actions">BOOT · KEY · PWR – akcje ustawiasz w panelu</span></div></button>
 <button class="gb" data-g="clock"><span class="gi">◷</span><div><b data-i18n="controls.put_remote_down">Odłóż pilota</b><span data-i18n="controls.clock_with_weather_instead">Zegar z pogodą zamiast czarnego ekranu</span></div></button>
@@ -255,7 +266,8 @@
 <li data-i18n="guide.swipe_left_right_next">Przesunięcie w lewo/prawo: następny/poprzedni</li>
 <li data-i18n="guide.swipe_up_down_volume">Przesunięcie w górę/dół: głośność ±10%</li>
 <li data-i18n="guide.tap_cover_shortcuts_pinned">Stuknięcie w okładkę: skróty do przypiętych playlist (do 4)</li>
-<li data-i18n="guide.double_tap_like">Podwójne stuknięcie: polub</li></ul></div>
+<li data-i18n="guide.double_tap_like">Podwójne stuknięcie w okładkę: polub</li>
+<li data-i18n="guide.vol_button">Przycisk głośności (prawa strona okładki): duży suwak i procent</li></ul></div>
 <div class="card"><h3>Menu</h3><ul style="color:var(--dim);padding-left:18px;margin:0">
 <li data-i18n="guide.playlists_hold_pin_shortcuts"><b>Playlisty</b>: przytrzymaj, aby przypiąć do skrótów</li>
 <li data-i18n="guide.tracks_hold_add_queue"><b>Utwory</b>: przytrzymaj, aby dodać do kolejki</li>
@@ -393,7 +405,11 @@
 <p data-i18n="versions.project_started_as_voice">Projekt zaczynał jako asystent głosowy. Z czasem stał się pełnym pilotem Spotify.</p>
 </div>
 <div class="tl">
-<div class="ver now reveal"><div class="card"><div class="vh"><b>6.9</b><span data-i18n="versions.december_2026_current">grudzień 2026 · aktualna</span></div><ul>
+<div class="ver now reveal"><div class="card"><div class="vh"><b>7.0</b><span data-i18n="versions.december_2026_current">grudzień 2026 · aktualna</span></div><ul>
+<li data-i18n="versions.v70_bubble">Komunikaty (następny, poprzedni, dodano do playlisty, błędy) w ciemnym dymku u góry ekranu zamiast kolorowego napisu</li>
+<li data-i18n="versions.v70_vol">Przycisk głośności zamiast serca: duży suwak i procent; polubienie – dwa razy okładka</li>
+<li data-i18n="versions.v70_lang">Domyślnie angielski; język wybierasz już na stronie konfiguracji Wi-Fi</li></ul></div></div>
+<div class="ver reveal"><div class="card"><div class="vh"><b>6.9</b><span data-i18n="versions.v69_r">często pomijane</span></div><ul>
 <li data-i18n="versions.v69_skips">„Często pomijane” działa dla przeskoków z każdego urządzenia i dla Polubionych, bez podwójnego liczenia</li></ul></div></div>
 <div class="ver reveal"><div class="card"><div class="vh"><b>6.8</b><span data-i18n="versions.v68_r">radio artysty</span></div><ul>
 <li data-i18n="versions.v68_radio">Radio artysty w menu: wszystkie utwory wykonawcy losowo, potem podobna muzyka (Autoodtwarzanie Spotify)</li></ul></div></div>
@@ -442,7 +458,7 @@
 </div>
 <div class="grid g3">
 <div class="card feat reveal dl"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"></path></svg></div><h3 data-i18n="download.source_zip">Kod źródłowy (ZIP)</h3><p data-i18n="download.whole_repository_one_file">Całe repozytorium w jednym pliku: firmware, strona WWW, dokumentacja i gotowe pliki do wgrania.</p><a class="btn" data-gh="zip" data-i18n="download.download_zip" href="#">Pobierz ZIP</a></div>
-<div class="card feat reveal dl"><div class="ico"><svg viewBox="0 0 24 24"><rect height="18" rx="2" width="14" x="5" y="3"></rect><path d="M9 7h6M9 11h6M9 15h3"></path></svg></div><h3>Firmware 6.9 (.bin)</h3><p data-i18n="download.ready_file_install_from">Gotowy plik do wgrania przez panel WWW (Aktualizacja) albo kablem razem z bootloader.bin i partitions.bin.</p><a class="btn" data-gh="bin" data-i18n="download.download_bin" href="#">Pobierz .bin</a></div>
+<div class="card feat reveal dl"><div class="ico"><svg viewBox="0 0 24 24"><rect height="18" rx="2" width="14" x="5" y="3"></rect><path d="M9 7h6M9 11h6M9 15h3"></path></svg></div><h3>Firmware 7.0 (.bin)</h3><p data-i18n="download.ready_file_install_from">Gotowy plik do wgrania przez panel WWW (Aktualizacja) albo kablem razem z bootloader.bin i partitions.bin.</p><a class="btn" data-gh="bin" data-i18n="download.download_bin" href="#">Pobierz .bin</a></div>
 <div class="card feat reveal dl"><div class="ico"><svg aria-hidden="true" height="24" viewBox="0 0 16 16" width="24"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" fill="currentColor"></path></svg></div><h3 data-i18n="download.github_repository">Repozytorium na GitHubie</h3><p data-i18n="download.change_history_bug_reports">Historia zmian, zgłaszanie błędów i dokumentacja: instrukcja, kompilacja, architektura.</p><a class="btn gray" data-gh="repo" data-i18n="download.open_github" href="#" rel="noopener" target="_blank">Otwórz GitHub</a></div>
 </div>
 <p class="pcap reveal ghurl" style="margin-top:16px"><code data-gh-text="repo">github.com</code></p>
@@ -467,12 +483,12 @@
 </section>
 <footer>
 <div class="wrap">
-<div data-i18n="footer.spotipilot_by_maciej_rogacki"><b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh="repo" href="#" rel="noopener" target="_blank">GitHub</a> · wersja 6.9</div>
+<div data-i18n="footer.spotipilot_by_maciej_rogacki"><b>SpotiPilot</b> by <b>Maciej Rogacki</b> · <a data-gh="repo" href="#" rel="noopener" target="_blank">GitHub</a> · wersja 7.0</div>
 <div data-i18n="footer.independent_project_not_affiliated">Projekt niezależny, niezwiązany ze Spotify AB. „Spotify” jest znakiem towarowym Spotify AB.</div>
 </div>
 </footer>
-<script src="assets/config.js?v=6.9.0"></script>
-<script src="assets/i18n.js?v=6.9.0"></script>
-<script src="assets/app.js?v=6.9.0"></script>
+<script src="assets/config.js?v=7.0.0"></script>
+<script src="assets/i18n.js?v=7.0.0"></script>
+<script src="assets/app.js?v=7.0.0"></script>
 </body>
 </html>

@@ -97,7 +97,7 @@
     const toast = q('.toast'), ttext = q('.ttext'), finger = q('.finger');
     let ti = 0, toastT, volT, timers = [], playing = true, el = 129;
     svg.style.transition = 'transform .3s ' + E;
-    $$('.coverg,.txtg,.heart,.finger,.mrows,.hwbtn rect', dev).forEach(n => { n.style.transformBox = 'fill-box'; n.style.transformOrigin = 'center'; });
+    $$('.coverg,.txtg,.heart,.finger,.mrows,.volb,.hwbtn rect', dev).forEach(n => { n.style.transformBox = 'fill-box'; n.style.transformOrigin = 'center'; });
     const later = (f, ms) => timers.push(setTimeout(f, ms));
     const show = n => screens.forEach(s => { s.style.transition = 'opacity .3s'; s.style.opacity = s.dataset.s === n ? 1 : 0; });
     function flash(msg) {
@@ -164,12 +164,28 @@
         show('play'); swipe(-1); later(() => { changeTrack(-1); flash(t('js.next')); }, 300);
         later(() => { tap(312, 350); press(q('.bnext')); changeTrack(-1); flash(t('js.next')); }, 1900);
       } else if (g === 'vol') volDemo();
+      else if (g === 'vslider') {   // przycisk głośności → duży suwak z procentem
+        show('play'); tap(328, 166); press(q('.volb'));
+        const setV = v => {
+          q('.vsfill').setAttribute('width', Math.max(34, 272 * v / 100));
+          q('.vsknob').setAttribute('cx', 84 + 17 + (272 - 34) * v / 100);
+          q('.vsnum').textContent = v + '%';
+        };
+        setV(48);
+        later(() => show('vslider'), 280);
+        later(() => {
+          finger.setAttribute('cx', 84 + 17 + 238 * .48); finger.setAttribute('cy', 279);
+          finger.animate([{ opacity: 0, transform: 'translateX(0)' }, { opacity: 1, offset: .15 }, { opacity: 1, transform: 'translateX(74px)', offset: .85 }, { opacity: 0, transform: 'translateX(74px)' }], { duration: 1100, easing: 'ease-in-out' });
+          let v = 48; volT = setInterval(() => { v += 3; if (v >= 78) { v = 78; clearInterval(volT); } setV(v); }, 60);
+        }, 700);
+        later(() => { tap(270, 346); setV(83); }, 2300);
+        later(() => show('play'), 3600);
+      }
       else if (g === 'like') {
         show('play'); tap(220, 166); later(() => tap(220, 166), 180);
         const h = q('.heart'); h.style.opacity = 1;
         h.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: .45 }, { transform: 'scale(1)', opacity: 1, offset: .7 }, { transform: 'scale(1.05)', opacity: 0 }], { duration: 1200, easing: 'ease-out', fill: 'forwards' });
-        q('.likebg').setAttribute('fill', '#163d25'); q('.likeic').setAttribute('fill', '#1DB954'); flash(t('js.liked'));
-        later(() => { q('.likebg').setAttribute('fill', '#2c2c2e'); q('.likeic').setAttribute('fill', '#d0d0d0'); }, 3000);
+        flash(t('js.liked'));
       } else if (g === 'menu') {
         show('play'); tap(112, 166); press(q('.menub'));
         later(() => {
@@ -194,7 +210,7 @@
   $$('.gb').forEach(b => b.onclick = () => { $$('.gb').forEach(x => x.classList.toggle('on', x === b)); sideG(b.dataset.g); });
 
   // automatyczna prezentacja w hero
-  const seq = ['play', 'next', 'like', 'vol', 'menu', 'hw', 'clock'];
+  const seq = ['play', 'next', 'like', 'vol', 'vslider', 'menu', 'hw', 'clock'];
   let si = 0;
   setTimeout(() => heroG('play'), 600);
   setInterval(() => { si = (si + 1) % seq.length; heroG(seq[si]); }, 4200);

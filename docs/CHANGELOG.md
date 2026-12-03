@@ -1,6 +1,12 @@
 # Changelog
 
-## 6.9.1 · December 2026 · current
+## 7.0 · December 2026 · current
+
+- **Message bubble:** all short messages – next / previous, added to playlist or queue, button actions and errors – now appear in a dark rounded bubble at the top of the screen (as in the website demo) instead of green or red text in the status line.
+- **Volume button instead of the heart:** the button right of the cover opens a full-screen volume view with a big slider, the percentage and the speaker name, plus − / + buttons. Liking moves to a double-tap of the cover, which now toggles: a second double-tap removes the track from Liked Songs.
+- Website and user guide updated (new demo: volume button and slider).
+
+## 6.9.1 · December 2026
 
 - **English is now the default language** on a new (or reset) remote.
 - **Language choice during first setup:** the Wi-Fi setup page has an *English / Polski* switch at the top; it changes the page and the remote's screen right away and is remembered.

@@ -54,7 +54,7 @@ static bool shuffle_on = false;
 static int repeat_mode = 0;          // 0 wył., 1 playlista, 2 utwór
 static int liked = -1;               // -1 nie dotyczy, 0/1
 static uint32_t like_cmd_t = 0, rep_cmd_t = 0, seek_cmd_t = 0;
-static lv_obj_t *heart_btn, *lbl_heart;
+static lv_obj_t *vol_btn;   // przycisk głośności po prawej stronie okładki (zamiast serca)
 static bool seeking = false;
 // menu i jego ekrany (jeden panel, jedna lista naraz – oszczędność RAM)
 enum View { V_MENU, V_PL, V_TR, V_RECENT, V_QUEUE, V_DEV, V_TIMER, V_INFO, V_ADDPL, V_SKIPS };
@@ -128,11 +128,61 @@ static void ev_play(lv_event_t *) {
 
 static int cur_vol = -1;   // ostatnia znana głośność urządzenia Spotify
 
-static void toast(const char *msg) {   // krótki zielony komunikat w nagłówku (wątek LVGL)
-  note_until = millis() + 1800;
-  lv_label_set_text(lbl_app, msg);
-  lv_obj_set_style_text_color(lbl_app, lv_color_hex(COL_ACCENT), 0);
+// ---- dymek z komunikatem (jak na stronie projektu): ciemna "pigułka" u góry ekranu, nad wszystkim
+static lv_obj_t *bub = nullptr, *bub_lbl;
+static uint32_t bub_until = 0;
+static void bubble(const char *msg, uint32_t ms) {   // wątek LVGL
+  if (!bub) {
+    bub = lv_obj_create(lv_layer_top());
+    lv_obj_remove_style_all(bub);
+    lv_obj_set_size(bub, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_color(bub, lv_color_hex(0x1C1C1E), 0);
+    lv_obj_set_style_bg_opa(bub, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_color(bub, lv_color_hex(0x3A3A3C), 0);
+    lv_obj_set_style_border_width(bub, 2, 0);
+    lv_obj_set_style_radius(bub, 28, 0);
+    lv_obj_set_style_pad_hor(bub, 24, 0);
+    lv_obj_set_style_pad_ver(bub, 10, 0);
+    lv_obj_set_style_shadow_width(bub, 24, 0);
+    lv_obj_set_style_shadow_color(bub, lv_color_hex(0x000000), 0);
+    lv_obj_set_style_shadow_opa(bub, LV_OPA_70, 0);
+    lv_obj_clear_flag(bub, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_clear_flag(bub, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(bub, LV_OBJ_FLAG_IGNORE_LAYOUT);
+    bub_lbl = lv_label_create(bub);
+    lv_obj_set_style_text_font(bub_lbl, &font_pl_22, 0);
+    lv_obj_set_style_text_color(bub_lbl, lv_color_hex(COL_TEXT), 0);
+    lv_obj_set_style_text_align(bub_lbl, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_max_width(bub_lbl, 360, 0);
+    lv_label_set_long_mode(bub_lbl, LV_LABEL_LONG_WRAP);
+    lv_obj_add_flag(bub, LV_OBJ_FLAG_HIDDEN);
+  }
+  lv_label_set_text(bub_lbl, msg);
+  lv_obj_update_layout(bub);
+  lv_obj_align(bub, LV_ALIGN_TOP_MID, 0, 22);
+  bool was_hidden = lv_obj_has_flag(bub, LV_OBJ_FLAG_HIDDEN);
+  lv_anim_delete(bub, NULL);
+  lv_obj_clear_flag(bub, LV_OBJ_FLAG_HIDDEN);
+  if (was_hidden) { lv_obj_set_style_opa(bub, LV_OPA_TRANSP, 0); lv_obj_fade_in(bub, 160, 0); }
+  else lv_obj_set_style_opa(bub, LV_OPA_COVER, 0);
+  lv_obj_move_foreground(bub);
+  bub_until = millis() + ms;
 }
+static void bub_hidden(lv_anim_t *a) { lv_obj_add_flag((lv_obj_t *)a->var, LV_OBJ_FLAG_HIDDEN); }
+static void bubble_tick() {
+  if (!bub_until || (int32_t)(millis() - bub_until) < 0) return;
+  bub_until = 0;
+  lv_anim_t a;
+  lv_anim_init(&a);
+  lv_anim_set_var(&a, bub);
+  lv_anim_set_values(&a, LV_OPA_COVER, LV_OPA_TRANSP);
+  lv_anim_set_duration(&a, 220);
+  lv_anim_set_exec_cb(&a, [](void *o, int32_t v) { lv_obj_set_style_opa((lv_obj_t *)o, (lv_opa_t)v, 0); });
+  lv_anim_set_completed_cb(&a, bub_hidden);
+  lv_anim_start(&a);
+}
+static void toast(const char *msg) { bubble(msg, 1800); }   // krótki komunikat (wątek LVGL)
+static void ev_vol_btn(lv_event_t *);
 
 static void show_tracks_view(bool on);
 static void ev_qr_close(lv_event_t *) { if (qr_closable) lv_obj_add_flag(qr_box, LV_OBJ_FLAG_HIDDEN); }
@@ -421,18 +471,6 @@ static void build_menu() {
   }
 }
 
-// polubienie bieżącego utworu
-static void heart_style() {
-  lv_obj_set_style_text_color(lbl_heart, lv_color_hex(liked == 1 ? COL_ACCENT : 0x5A5A5E), 0);
-}
-static void ev_like(lv_event_t *) {
-  if (liked < 0) return;
-  liked = !liked;
-  like_cmd_t = millis();
-  heart_style();
-  spotify_cmd("like");
-  toast(liked ? T("Dodano do polubionych", "Added to Liked Songs") : T("Usunięto z polubionych", "Removed from Liked Songs"));
-}
 
 // ---- skróty: do 4 przypiętych playlist, otwierane dotknięciem okładki
 static void sc_load() {
@@ -591,14 +629,12 @@ static void ev_art(lv_event_t *) {
     lv_timer_delete(art_tap_tm);
     art_tap_tm = nullptr;
     if (liked < 0) return;   // odcinek podcastu / nic nie gra
-    heart_burst();
-    if (liked == 0) {   // jak na Instagramie: podwójne stuknięcie tylko polubia, nie usuwa
-      liked = 1;
-      like_cmd_t = millis();
-      heart_style();
-      spotify_cmd("like");
-      toast(T("Dodano do polubionych", "Added to Liked Songs"));
-    }
+    // podwójne stuknięcie przełącza polubienie (serce po prawej zastąpił przycisk głośności)
+    liked = !liked;
+    like_cmd_t = millis();
+    if (liked) heart_burst();
+    spotify_cmd("like");
+    toast(liked ? T("Dodano do polubionych", "Added to Liked Songs") : T("Usunięto z polubionych", "Removed from Liked Songs"));
     return;
   }
   art_tap_tm = lv_timer_create(art_single, 330, NULL);
@@ -695,6 +731,7 @@ static void clock_update();
 static void vol_arc_tick();
 static void tick_cb(lv_timer_t *) {
   vol_arc_tick();
+  bubble_tick();
   if (sleep_until && (int32_t)(millis() - sleep_until) >= 0) {   // wyłącznik czasowy
     sleep_until = 0;
     spotify_cmd("pause");
@@ -955,22 +992,22 @@ void music_ui_init() {
   lv_obj_align(vol_lbl, LV_ALIGN_RIGHT_MID, -10, -136);
   lv_obj_add_flag(vol_lbl, LV_OBJ_FLAG_HIDDEN);
 
-  // "Polub" po prawej stronie okładki
-  heart_btn = lv_button_create(scr);
-  lv_obj_set_size(heart_btn, 72, 72);
-  lv_obj_align(heart_btn, LV_ALIGN_TOP_RIGHT, -52, 82);
-  lv_obj_set_style_radius(heart_btn, LV_RADIUS_CIRCLE, 0);
-  lv_obj_set_style_bg_color(heart_btn, lv_color_hex(0x1C1C1E), 0);
-  lv_obj_set_style_bg_color(heart_btn, lv_color_hex(0x3A3A3C), LV_STATE_PRESSED);
-  lv_obj_set_style_shadow_width(heart_btn, 0, 0);
-  lv_obj_set_ext_click_area(heart_btn, 10);
-  lv_obj_add_event_cb(heart_btn, ev_like, LV_EVENT_CLICKED, NULL);
-  lbl_heart = lv_label_create(heart_btn);
-  lv_obj_set_style_text_font(lbl_heart, &font_heart, 0);
-  lv_label_set_text(lbl_heart, SYM_HEART);
-  lv_obj_center(lbl_heart);
-  heart_style();
-  lv_obj_add_flag(heart_btn, LV_OBJ_FLAG_HIDDEN);
+  // głośność po prawej stronie okładki: dotknięcie otwiera duży suwak z procentem
+  vol_btn = lv_button_create(scr);
+  lv_obj_set_size(vol_btn, 72, 72);
+  lv_obj_align(vol_btn, LV_ALIGN_TOP_RIGHT, -52, 82);
+  lv_obj_set_style_radius(vol_btn, LV_RADIUS_CIRCLE, 0);
+  lv_obj_set_style_bg_color(vol_btn, lv_color_hex(0x1C1C1E), 0);
+  lv_obj_set_style_bg_color(vol_btn, lv_color_hex(0x3A3A3C), LV_STATE_PRESSED);
+  lv_obj_set_style_shadow_width(vol_btn, 0, 0);
+  lv_obj_set_ext_click_area(vol_btn, 10);
+  lv_obj_add_event_cb(vol_btn, ev_vol_btn, LV_EVENT_CLICKED, NULL);
+  lv_obj_t *vbl = lv_label_create(vol_btn);
+  lv_obj_set_style_text_font(vbl, &lv_font_montserrat_32, 0);
+  lv_obj_set_style_text_color(vbl, lv_color_hex(COL_TEXT), 0);
+  lv_label_set_text(vbl, LV_SYMBOL_VOLUME_MAX);
+  lv_obj_center(vbl);
+  lv_obj_add_flag(vol_btn, LV_OBJ_FLAG_HIDDEN);   // jak menu: widoczny po połączeniu ze Spotify
 
   // panel menu (Playlisty, historia, kolejka, urządzenia…)
   pl_box = lv_obj_create(scr);
@@ -1144,8 +1181,6 @@ void music_set_state(const char *body) {
   int cm = cur_artist_name.indexOf(", ");
   if (cm > 0) cur_artist_name = cur_artist_name.substring(0, cm);
   if (millis() - like_cmd_t > 4000) liked = lk;   // nie nadpisuj świeżego kliknięcia
-  if (liked < 0 || !title[0]) lv_obj_add_flag(heart_btn, LV_OBJ_FLAG_HIDDEN);
-  else { lv_obj_clear_flag(heart_btn, LV_OBJ_FLAG_HIDDEN); heart_style(); }
   dur_ms = dur;
   if (!seeking && millis() - seek_cmd_t > 2500) {   // po przewinięciu poczekaj, aż Spotify to odnotuje
     pos_ms = pos;
@@ -1245,9 +1280,7 @@ void music_art_commit(uint32_t id, uint32_t color, const char *url) {
 void music_note(const char *msg) {
   Lock l;
   if (!l.ok) return;
-  note_until = millis() + 4000;
-  lv_label_set_text(lbl_app, msg);
-  lv_obj_set_style_text_color(lbl_app, lv_color_hex(COL_ERR), 0);
+  bubble(msg, strlen(msg) > 32 ? 4000 : 2000);
 }
 
 // ---------------------------------------------------- ekran startowy / ładowania: "SpotiPilot by Maciej Rogacki"
@@ -1615,8 +1648,8 @@ void music_tr_error(const char *msg) {
 void music_set_online(bool online) {
   Lock l;
   if (!l.ok) return;
-  if (online) lv_obj_clear_flag(pl_btn, LV_OBJ_FLAG_HIDDEN);
-  else { lv_obj_add_flag(pl_btn, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(heart_btn, LV_OBJ_FLAG_HIDDEN); }
+  if (online) { lv_obj_clear_flag(pl_btn, LV_OBJ_FLAG_HIDDEN); lv_obj_clear_flag(vol_btn, LV_OBJ_FLAG_HIDDEN); }
+  else { lv_obj_add_flag(pl_btn, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(vol_btn, LV_OBJ_FLAG_HIDDEN); }
 }
 
 // ---------------------------------------------------- lista utworów: ostatnio słuchane / kolejka
@@ -2079,8 +2112,156 @@ void music_vol_step(int delta) {
   lv_obj_move_foreground(vol_ov);
   vol_arc_until = millis() + 1500;
 }
+// ---------------------------------------------------- przycisk głośności: duży suwak i procent
+// Czarny ekran jak przy pokrętle; przeciągnięcie suwaka zmienia głośność na bieżąco (co 300 ms i po puszczeniu).
+static lv_obj_t *vs_ov = nullptr, *vs_slider, *vs_knob, *vs_num, *vs_cap;
+static uint32_t vs_until = 0, vs_sent_t = 0;
+static void vs_hide() {
+  vs_until = 0;
+  if (vs_ov) lv_obj_add_flag(vs_ov, LV_OBJ_FLAG_HIDDEN);
+}
+static void vs_send() {
+  vol_cmd_t = vs_sent_t = millis();
+  char b[16];
+  snprintf(b, sizeof(b), "vol:%d", cur_vol);
+  spotify_cmd(b);
+}
+static void ev_vs_bg(lv_event_t *) { vs_hide(); }   // dotknięcie poza suwakiem zamyka
+static void vs_set(int v, bool anim) {   // pasek (lv_bar) + biała gałka przesuwana ręcznie
+  lv_bar_set_value(vs_slider, v, anim ? LV_ANIM_ON : LV_ANIM_OFF);
+  int w = lv_obj_get_width(vs_slider);
+  lv_obj_align(vs_knob, LV_ALIGN_LEFT_MID, 4 + (w - 8 - 52) * v / 100, 0);
+}
+static void ev_vs_slider(lv_event_t *e) {   // przeciąganie po pasku
+  lv_event_code_t c = lv_event_get_code(e);
+  vs_until = millis() + 4000;
+  lv_display_trigger_activity(NULL);
+  lv_point_t p;
+  lv_indev_get_point(lv_indev_active(), &p);
+  lv_area_t a;
+  lv_obj_get_coords(vs_slider, &a);
+  int v = (p.x - a.x1 - 30) * 100 / (lv_area_get_width(&a) - 60);
+  v = LV_CLAMP(0, v, 100);
+  if (v != cur_vol) vs_set(v, false);
+  cur_vol = v;
+  char b[8];
+  snprintf(b, sizeof(b), "%d", cur_vol);
+  lv_label_set_text(vs_num, b);
+  if (c == LV_EVENT_RELEASED || millis() - vs_sent_t > 300) vs_send();
+}
+static void vs_step(lv_event_t *e) {   // przyciski − / +
+  int d = (int)(intptr_t)lv_event_get_user_data(e);
+  cur_vol = LV_CLAMP(0, cur_vol + d, 100);
+  vs_set(cur_vol, true);
+  char b[8];
+  snprintf(b, sizeof(b), "%d", cur_vol);
+  lv_label_set_text(vs_num, b);
+  vs_until = millis() + 4000;
+  vs_send();
+}
+static lv_obj_t *vs_round_btn(lv_obj_t *par, const char *sym, int d, lv_align_t al, int x) {
+  lv_obj_t *b = lv_button_create(par);
+  lv_obj_set_size(b, 72, 72);
+  lv_obj_align(b, al, x, 120);
+  lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
+  lv_obj_set_style_bg_color(b, lv_color_hex(0x1C1C1E), 0);
+  lv_obj_set_style_bg_color(b, lv_color_hex(0x3A3A3C), LV_STATE_PRESSED);
+  lv_obj_set_style_shadow_width(b, 0, 0);
+  lv_obj_add_event_cb(b, vs_step, LV_EVENT_CLICKED, (void *)(intptr_t)d);
+  lv_obj_t *l = lv_label_create(b);
+  lv_obj_set_style_text_font(l, &lv_font_montserrat_32, 0);
+  lv_obj_set_style_text_color(l, lv_color_hex(COL_TEXT), 0);
+  lv_label_set_text(l, sym);
+  lv_obj_center(l);
+  return b;
+}
+static void vs_create() {
+  vs_ov = lv_obj_create(lv_layer_top());
+  lv_obj_remove_style_all(vs_ov);
+  lv_obj_set_size(vs_ov, LV_PCT(100), LV_PCT(100));
+  lv_obj_set_style_bg_color(vs_ov, lv_color_hex(0x000000), 0);
+  lv_obj_set_style_bg_opa(vs_ov, LV_OPA_COVER, 0);
+  lv_obj_clear_flag(vs_ov, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_clear_flag(vs_ov, LV_OBJ_FLAG_GESTURE_BUBBLE);
+  lv_obj_add_flag(vs_ov, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(vs_ov, ev_vs_bg, LV_EVENT_CLICKED, NULL);
+
+  vs_cap = lv_label_create(vs_ov);
+  lv_obj_set_style_text_font(vs_cap, &font_pl_22, 0);
+  lv_obj_set_style_text_color(vs_cap, lv_color_hex(0xA1A1A6), 0);
+  lv_obj_set_width(vs_cap, 340);
+  lv_obj_set_style_text_align(vs_cap, LV_TEXT_ALIGN_CENTER, 0);
+  lv_label_set_long_mode(vs_cap, LV_LABEL_LONG_DOT);
+  lv_obj_align(vs_cap, LV_ALIGN_TOP_MID, 0, 56);
+
+  lv_obj_t *row = lv_obj_create(vs_ov);   // duża liczba + "%"
+  lv_obj_remove_style_all(row);
+  lv_obj_set_size(row, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_END);
+  lv_obj_set_style_pad_column(row, 4, 0);
+  lv_obj_align(row, LV_ALIGN_CENTER, 0, -60);
+  lv_obj_clear_flag(row, LV_OBJ_FLAG_CLICKABLE);
+  vs_num = lv_label_create(row);
+  lv_obj_set_style_text_font(vs_num, &font_clock, 0);
+  lv_obj_set_style_text_color(vs_num, lv_color_hex(COL_TEXT), 0);
+  lv_obj_t *pct = lv_label_create(row);
+  lv_obj_set_style_text_font(pct, &lv_font_montserrat_48, 0);
+  lv_obj_set_style_text_color(pct, lv_color_hex(COL_TEXT), 0);
+  lv_obj_set_style_pad_bottom(pct, 22, 0);
+  lv_label_set_text(pct, "%");
+
+  vs_slider = lv_bar_create(vs_ov);   // gruby pasek na prawie całą szerokość, przeciągany palcem
+  lv_obj_set_size(vs_slider, 392, 60);
+  lv_obj_align(vs_slider, LV_ALIGN_CENTER, 0, 40);
+  lv_bar_set_range(vs_slider, 0, 100);
+  lv_obj_add_flag(vs_slider, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_clear_flag(vs_slider, LV_OBJ_FLAG_GESTURE_BUBBLE);
+  lv_obj_set_ext_click_area(vs_slider, 24);
+  lv_obj_set_style_radius(vs_slider, 30, LV_PART_MAIN);
+  lv_obj_set_style_radius(vs_slider, 30, LV_PART_INDICATOR);
+  lv_obj_set_style_bg_color(vs_slider, lv_color_hex(0x2C2C2E), LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(vs_slider, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_bg_color(vs_slider, lv_color_hex(COL_ACCENT), LV_PART_INDICATOR);
+  lv_obj_set_style_anim_duration(vs_slider, 150, 0);
+  lv_obj_add_event_cb(vs_slider, ev_vs_slider, LV_EVENT_PRESSED, NULL);
+  lv_obj_add_event_cb(vs_slider, ev_vs_slider, LV_EVENT_PRESSING, NULL);
+  lv_obj_add_event_cb(vs_slider, ev_vs_slider, LV_EVENT_RELEASED, NULL);
+  vs_knob = lv_obj_create(vs_slider);
+  lv_obj_remove_style_all(vs_knob);
+  lv_obj_set_size(vs_knob, 52, 52);
+  lv_obj_set_style_radius(vs_knob, LV_RADIUS_CIRCLE, 0);
+  lv_obj_set_style_bg_color(vs_knob, lv_color_hex(0xFFFFFF), 0);
+  lv_obj_set_style_bg_opa(vs_knob, LV_OPA_COVER, 0);
+  lv_obj_clear_flag(vs_knob, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_flag(vs_knob, LV_OBJ_FLAG_IGNORE_LAYOUT);
+
+  vs_round_btn(vs_ov, LV_SYMBOL_MINUS, -5, LV_ALIGN_CENTER, -90);
+  vs_round_btn(vs_ov, LV_SYMBOL_PLUS, 5, LV_ALIGN_CENTER, 90);
+}
+static void ev_vol_btn(lv_event_t *) {
+  if (cur_vol < 0) { toast(T("Tego urządzenia nie da się ściszać", "This device has no volume control")); return; }
+  if (!vs_ov) vs_create();
+  lv_obj_clear_flag(vs_ov, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_update_layout(vs_ov);
+  vs_set(cur_vol, false);
+  char b[8];
+  snprintf(b, sizeof(b), "%d", cur_vol);
+  lv_label_set_text(vs_num, b);
+  lv_label_set_text(vs_cap, cur_dev_label.length() ? cur_dev_label.c_str() : T("Głośność", "Volume"));
+  lv_obj_clear_flag(vs_ov, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_move_foreground(vs_ov);
+  vs_until = millis() + 4000;
+}
 static void vol_arc_tick() {
   if (vol_arc_until && (int32_t)(millis() - vol_arc_until) >= 0) vol_ov_hide();
+  if (vs_until && (int32_t)(millis() - vs_until) >= 0) vs_hide();
+  if (vs_until && cur_vol >= 0 && millis() - vol_cmd_t > 3000 && lv_bar_get_value(vs_slider) != cur_vol) {   // zmiana z innego urządzenia
+    vs_set(cur_vol, true);
+    char b[8];
+    snprintf(b, sizeof(b), "%d", cur_vol);
+    lv_label_set_text(vs_num, b);
+  }
 }
 
 // ---------------------------------------------------- natychmiastowa zmiana utworu
@@ -2098,7 +2279,6 @@ static void render_track(const TrackInfo &t) {
   lv_label_set_text(lbl_title, t.title.c_str());
   lv_label_set_text(lbl_artist, t.artist.c_str());
   liked = -1;   // polubienie nowego utworu dopiero z odczytu
-  lv_obj_add_flag(heart_btn, LV_OBJ_FLAG_HIDDEN);
   dur_ms = t.dur;
   pos_ms = 0;
   pos_base_t = millis();
