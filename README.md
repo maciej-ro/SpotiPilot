@@ -78,14 +78,16 @@ Full walkthrough: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
 firmware/SpotifyPilot/   Arduino sketch (open SpotifyPilot.ino)
 firmware/lv_conf.h       LVGL configuration used for the build
 release/                 Ready-to-flash binaries for 6.6 + SHA256SUMS.txt
-tools/                   Windows scripts: flashing, publishing to GitHub
+tools/                   Windows scripts (flashing, publishing) + FTP loader page
 website/                 Project website (HTML5, PL/EN, easy to add languages)
 docs/                    Documentation
 ```
 
 ## Website
 
-The project website is live at **https://kill.ninja/SpotiPilot/**. Its source is in [`website/`](website/); it is a static page, so you can also just open `index.html`.
+The project website is live at **https://kill.ninja/SpotiPilot/** (also **https://maciej-ro.github.io/SpotiPilot/**). Its source is in [`website/`](website/); it is a static page, so you can also just open `index.html`.
+
+The site is published by GitHub Pages from `website/` on every push ([workflow](.github/workflows/pages.yml)). The page on kill.ninja is a single loader file, [`tools/ftp/index.html`](tools/ftp/index.html), that shows the GitHub Pages site, so the FTP server never needs updating.
 
 ## Credits and licenses
 
