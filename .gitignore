@@ -5,3 +5,4 @@ build/
 tools/.venv/
 .DS_Store
 Thumbs.db
+*.bundle

@@ -77,7 +77,7 @@ Full walkthrough: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**.
 firmware/SpotifyPilot/   Arduino sketch (open SpotifyPilot.ino)
 firmware/lv_conf.h       LVGL configuration used for the build
 release/                 Ready-to-flash binaries for 6.4 + SHA256SUMS.txt
-tools/                   Windows flashing script
+tools/                   Windows scripts: flashing, publishing to GitHub
 website/                 Project website (HTML5, PL/EN, easy to add languages)
 docs/                    Documentation
 ```
